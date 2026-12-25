@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Khelo Bangladesh</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#f0f2f5;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+body.offline-locked{overflow:hidden!important;background:#F5C518!important}
+body.offline-locked > *:not(#internetLockScreen){display:none!important}
+#lockGuard{position:fixed;top:0;left:0;width:100vw;height:100vh;background:#0f1626;z-index:9999999;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px}
+#lockGuard.show{display:flex!important}
+#internetLockScreen{position:fixed;top:0;left:0;width:100vw;height:100vh;background:linear-gradient(180deg,#FFD54F,#F5C518);z-index:9999999;display:none;flex-direction:column;justify-content:center;align-items:center;color:#fff;text-align:center;padding:30px}
+#internetLockScreen.show{display:flex!important}
+#internetLockScreen .il-icon{font-size:80px;margin-bottom:20px}
+#internetLockScreen h1{font-size:22px;margin-bottom:10px;font-weight:900}
+#internetLockScreen .il-sub{font-size:14px;opacity:.95;margin-bottom:6px}
+#internetLockScreen .il-desc{font-size:13px;opacity:.95;margin-bottom:25px;line-height:1.6;background:rgba(255,255,255,.2);padding:12px 18px;border-radius:14px;max-width:300px}
+#internetLockScreen .il-btn{padding:12px 40px;background:#fff;color:#D9A800;border:none;border-radius:28px;font-size:15px;font-weight:900;cursor:pointer}
+.app-container{width:100%;max-width:400px;background:#f7f8fa;height:100vh;max-height:850px;overflow-y:auto;position:relative;box-shadow:0 0 20px rgba(0,0,0,.1);padding-bottom:90px}
+.splash-screen{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;height:100%;max-width:400px;background:radial-gradient(circle at center,#FDE047 0%,#EAB308 60%,#CA8A04 100%);z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .5s}
+.splash-screen.hide{opacity:0;pointer-events:none}
+.splash-music-icon{position:absolute;top:20px;right:20px;width:45px;height:45px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:22px;color:#EAB308}
+.splash-image-container{position:relative;width:260px;height:200px;margin-bottom:20px;display:flex;justify-content:center;align-items:center}
+.graphics-fallback{position:relative;width:100%;height:100%}
+.spin-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:90px;animation:spin 4s linear infinite}
+.cards{position:absolute;top:10%;left:20%;font-size:60px;transform:rotate(-20deg)}
+.dice{position:absolute;bottom:10%;right:15%;font-size:50px;transform:rotate(15deg);animation:bounce 1.5s infinite alternate}
+@keyframes spin{100%{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes bounce{0%{transform:translateY(0) rotate(15deg)}100%{transform:translateY(-15px) rotate(15deg)}}
+.splash-text{font-size:20px;font-weight:bold;color:#ffffff;text-align:center;padding:0 20px;margin-bottom:30px;letter-spacing:0.5px;text-shadow:0 2px 4px rgba(0,0,0,0.1)}
+.splash-logo{display:flex;justify-content:center;align-items:center;margin-bottom:40px}
+.logo-text{font-size:32px;font-style:italic;font-weight:900;color:#ffffff;letter-spacing:1px;text-shadow:0 2px 4px rgba(0,0,0,0.1);white-space:nowrap}
+.splash-loading{width:40px;height:4px;background:rgba(255,255,255,0.4);border-radius:2px;overflow:hidden}
+.splash-loading::after{content:'';display:block;width:50%;height:100%;background:#fff;border-radius:2px;animation:loading 1.5s infinite ease-in-out}
+@keyframes loading{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+#auth-screen{position:absolute;top:0;left:0;width:100%;height:100%;background:#fff;z-index:10000;display:none;flex-direction:column;overflow-y:auto}
+.auth-header{background:linear-gradient(135deg,#FFD54F,#F5C518);padding:12px 16px 16px 16px;color:white}
+.auth-header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.auth-back-btn{font-size:20px;width:26px}
+.auth-logo{font-size:16px;font-style:italic;font-weight:900;letter-spacing:0.5px;flex:1;text-align:center;white-space:nowrap}
+.auth-lang{font-size:13px}
+.auth-header p{font-size:13px;opacity:.95;text-align:center}
+.auth-form-area{padding:16px;background:#fff;border-radius:20px 20px 0 0;margin-top:-10px;position:relative;z-index:10;flex:1}
+.auth-tabs{display:flex;justify-content:center;margin-bottom:20px;border-bottom:1px solid #eee}
+.auth-tab{padding:8px 16px;font-size:14px;font-weight:bold;color:#888;position:relative}
+.auth-tab.active{color:#D9A800}
+.auth-tab.active::after{content:'';position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:#F5C518}
+.auth-form-group{margin-bottom:16px}
+.auth-form-group label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:bold;color:#333;margin-bottom:6px}
+.auth-input-box{display:flex;background:#f9f9f9;border-radius:10px;overflow:hidden;border:1px solid #eee;align-items:center}
+.auth-input-box input{flex:1;padding:11px 12px;border:none;background:transparent;font-size:14px;outline:none;min-width:0}
+.auth-input-box select{padding:11px 8px;border:none;background:#f1f2f6;font-size:13px;font-weight:bold;color:#333;border-right:1px solid #eee}
+.eye-icon{padding:0 12px;cursor:pointer;color:#888;display:flex;align-items:center;justify-content:center;height:42px;user-select:none}
+.eye-icon svg{display:block;pointer-events:none;width:18px;height:18px}
+.auth-checkbox-group{display:flex;align-items:center;gap:8px;margin-bottom:20px;font-size:12.5px;color:#555}
+.auth-checkbox-group input{width:18px;height:18px;accent-color:#F5C518}
+.auth-checkbox-group span{color:#D97706;font-weight:bold}
+.btn-auth-submit{width:100%;padding:12px;background:linear-gradient(90deg,#FFD54F,#F5C518);color:#fff;border:none;border-radius:25px;font-size:15px;font-weight:bold;cursor:pointer;margin-bottom:12px}
+.btn-auth-link{width:100%;padding:12px;background:transparent;color:#D9A800;border:1px solid #F5C518;border-radius:25px;font-size:15px;font-weight:bold;cursor:pointer}
+.hidden{display:none!important}
+.header{background:#F5C518;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.header .back-btn{font-size:20px;width:26px}
+.header h1{font-size:15px;font-style:italic;font-weight:900;flex:1;text-align:center;white-space:nowrap}
+.header .icons span{margin-left:8px;font-size:18px}
+.page{display:none}
+.page.active{display:block}
+.home-header{background:linear-gradient(135deg,#FFD54F,#F5C518);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.home-header .home-logo{font-size:15px;font-style:italic;font-weight:900;color:#fff;letter-spacing:0.5px;white-space:nowrap}
+.home-header .music-btn{width:36px;height:36px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:18px;color:#F5C518}
+.aviator-banner{background:linear-gradient(135deg,#D9A800,#F5C518);margin:10px 12px;border-radius:12px;padding:12px;color:#fff}
+.aviator-banner h2{font-size:18px;font-weight:900;font-style:italic;margin-bottom:8px}
+.aviator-banner .cashout-list{background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px;font-size:11px;line-height:1.5;margin-bottom:8px}
+.aviator-banner .terms{font-size:10px;background:rgba(255,255,255,.2);padding:4px 6px;border-radius:5px;margin-bottom:8px}
+.aviator-banner .detail-btn-small{background:#fff;color:#D9A800;border:none;padding:5px 14px;border-radius:15px;font-size:11px;font-weight:bold;cursor:pointer}
+.home-notice{display:flex;align-items:center;justify-content:space-between;background:#fff;margin:0 12px 12px 12px;padding:8px 12px;border-radius:12px}
+.home-notice .left{display:flex;align-items:center;gap:6px;font-size:11px;color:#555;flex:1}
+.home-notice .detail-btn{color:#D9A800;font-weight:bold;border:1px solid #F5C518;padding:4px 12px;border-radius:15px;background:transparent;font-size:11px;cursor:pointer}
+.home-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 12px;margin-bottom:10px}
+.home-grid-item{border-radius:12px;padding:12px 4px;text-align:center;cursor:pointer;color:#fff}
+.home-grid-item .icon-big{font-size:34px;margin-bottom:6px}
+.home-grid-item span{font-size:12px;font-weight:bold;display:block}
+.grid-popular{background:linear-gradient(135deg,#4facfe,#00f2fe)}
+.grid-lottery{background:linear-gradient(135deg,#a18cd1,#fbc2eb)}
+.grid-slots{background:linear-gradient(135deg,#43e97b,#38f9d7)}
+.lottery-section-title{display:flex;align-items:center;gap:6px;padding:0 12px;margin-bottom:8px}
+.lottery-section-title .bar{width:4px;height:16px;background:#F5C518;border-radius:2px}
+.lottery-section-title h3{font-size:15px;color:#333;font-weight:bold}
+.game-list-item{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#FFD54F,#F5C518);margin:0 12px 10px 12px;border-radius:12px;padding:14px 16px;cursor:pointer;color:#fff}
+.game-list-item .game-info h4{font-size:16px;font-weight:bold;margin-bottom:4px;font-style:italic}
+.game-list-item .game-info p{font-size:11px;opacity:.95}
+.game-list-item .game-icon{font-size:40px}
+.game-list-item.trxwin{background:linear-gradient(135deg,#F5C518,#D9A800)}
+.wallet-section{background:#fff;margin:12px;border-radius:16px;padding:16px 12px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,0.05)}
+.wallet-section h2{font-size:26px;font-weight:900;color:#222;display:flex;justify-content:center;align-items:center;gap:8px}
+.wallet-section p{font-size:12px;color:#666;margin-bottom:12px;font-weight:500}
+.wallet-buttons{display:flex;justify-content:space-between;gap:12px}
+.btn-withdraw,.btn-deposit{flex:1;padding:10px;border:none;border-radius:25px;font-weight:bold;font-size:14px;cursor:pointer;color:#fff}
+.btn-withdraw{background-color:#ff4757}
+.btn-deposit{background-color:#2ed573}
+.wingo-tabs-container{display:flex;justify-content:space-between;padding:0 12px;margin-bottom:12px;gap:6px}
+.wingo-tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer;border:none;background:#fff;color:#999;transition:all .2s;box-shadow:0 2px 6px rgba(0,0,0,0.03)}
+.wingo-tab-btn .clock-icon{width:28px;height:28px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:14px;margin-bottom:4px;background:#f0f2f5;color:#999}
+.wingo-tab-btn.active{background:#F5C518;color:#fff;box-shadow:0 4px 10px rgba(245,197,24,0.4)}
+.wingo-tab-btn.active .clock-icon{background:#fff;color:#F5C518}
+.wingo-header-card{background:#F5C518;margin:0 12px 12px 12px;border-radius:16px;padding:12px;display:flex;justify-content:space-between;position:relative;box-shadow:0 4px 12px rgba(245,197,24,.3);overflow:hidden}
+.wingo-header-card::before{content:'';position:absolute;top:10%;left:50%;height:80%;border-left:2px dashed rgba(255,255,255,.6);pointer-events:none}
+.wingo-left-col{flex:1;padding-right:12px;display:flex;flex-direction:column;justify-content:space-between}
+.how-to-play-btn{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid #fff;color:#fff;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:bold;cursor:pointer;margin-bottom:6px;width:fit-content}
+.wingo-period-label{font-size:13px;font-weight:900;color:#fff;margin-bottom:6px}
+.wingo-balls-row{display:flex;gap:4px}
+.ball{width:24px;height:24px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:12px;font-weight:900;color:#fff;box-shadow:inset -2px -2px 4px rgba(0,0,0,0.2),inset 2px 2px 4px rgba(255,255,255,0.4)}
+.ball.green{background:#2ed573}
+.ball.red{background:#ff4757}
+.ball.violet{background:#a55eea}
+.ball.mixed{background:linear-gradient(135deg,#a55eea 50%,#ff4757 50%)}
+.wingo-right-col{flex:1;padding-left:12px;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.time-remaining-label{font-size:11px;font-weight:bold;color:#fff;margin-bottom:4px}
+.timer-boxes-new{display:flex;justify-content:flex-end;gap:3px;margin-bottom:6px}
+.timer-box-new{background:#fff;color:#333;width:22px;height:26px;display:flex;justify-content:center;align-items:center;border-radius:4px;font-weight:900;font-size:14px;font-family:'Courier New',monospace;box-shadow:0 2px 4px rgba(0,0,0,.1)}
+.timer-box-new.colon{background:transparent;color:#fff;box-shadow:none;width:6px;font-size:14px;padding-bottom:3px}
+.period-number-new{font-size:11px;font-weight:900;color:#fff;font-family:'Courier New',monospace;letter-spacing:0.5px}
+.betting-section{position:relative;padding:0 12px}
+.bet-lock-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(80,80,80,.88);z-index:50;display:none;justify-content:center;align-items:center;border-radius:12px}
+.bet-lock-overlay.show{display:flex}
+.bet-lock-content{text-align:center;color:#fff}
+.bet-lock-content .lock-icon{font-size:40px;margin-bottom:6px;display:block}
+.bet-lock-content .lock-text{font-size:14px;font-weight:bold;background:rgba(245,197,24,.95);padding:6px 16px;border-radius:20px;display:inline-block}
+.bet-lock-content .lock-sub{font-size:11px;opacity:.9;margin-top:6px;display:block}
+.betting-disabled{opacity:.4!important;pointer-events:none!important}
+.color-options{display:flex;gap:8px;margin-bottom:12px}
+.color-btn{flex:1;padding:12px 0;border:none;border-radius:8px;font-size:15px;font-weight:bold;color:#fff;cursor:pointer}
+.color-btn.green{background:#2ed573}
+.color-btn.violet{background:#a55eea}
+.color-btn.red{background:#ff4757}
+.number-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;padding:0 4px}
+.num-circle{width:100%;aspect-ratio:1/1;max-width:50px;justify-self:center;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:20px;font-weight:900;color:#fff;cursor:pointer;position:relative;box-shadow:0 3px 6px rgba(0,0,0,0.15),inset -3px -3px 6px rgba(0,0,0,0.2),inset 3px 3px 6px rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.3);transition:transform 0.1s}
+.num-circle:active{transform:scale(0.95)}
+.num-0,.num-5{background:radial-gradient(circle at 30% 30%,#d1a3ff,#a55eea 70%)}
+.num-1,.num-3,.num-7,.num-9{background:radial-gradient(circle at 30% 30%,#85f1af,#2ed573 70%)}
+.num-2,.num-4,.num-6,.num-8{background:radial-gradient(circle at 30% 30%,#ff8e97,#ff4757 70%)}
+.multiplier-row{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:5px}
+.multiplier-row::-webkit-scrollbar{display:none}
+.multi-btn{flex:1;min-width:45px;padding:7px 0;border:1px solid #ddd;background:#f9f9f9;border-radius:6px;font-size:12px;font-weight:bold;color:#888;cursor:pointer}
+.multi-btn.random{color:#ff4757;border-color:#ff4757;background:#fff}
+.multi-btn.active{background:#2ed573;color:#fff;border-color:#2ed573}
+.big-small-container{display:flex;gap:8px;margin-bottom:12px}
+.bs-btn{flex:1;padding:14px 0;border:none;border-radius:30px;font-size:17px;font-weight:bold;color:#fff;cursor:pointer}
+.btn-big{background:#ffa502}
+.btn-small{background:#70a1ff}
+.bottom-wingo-tabs{display:flex;gap:8px;padding:0 12px;margin-bottom:10px}
+.bottom-wingo-tabs .wingo-tab-btn{flex-direction:row;padding:12px;border-radius:8px;font-size:13px;box-shadow:none;border:1px solid #eee;background:#fff;color:#888}
+.bottom-wingo-tabs .wingo-tab-btn.active{background:#2ed573;color:#fff;border-color:#2ed573}
+.wingo-content{display:none}
+.wingo-content.active{display:block}
+.game-history-table{background:#fff;margin:0 12px 12px 12px;border-radius:12px;overflow:hidden}
+.game-history-table-header{display:grid;grid-template-columns:1.4fr .8fr 1fr .8fr;background:#F5C518;color:#fff;padding:10px 8px;font-size:12px;font-weight:bold;text-align:center}
+.game-history-table-row{display:grid;grid-template-columns:1.4fr .8fr 1fr .8fr;padding:10px 8px;font-size:12px;text-align:center;align-items:center;border-bottom:1px solid #f5f5f5;background:#fff}
+.game-history-table-row .gh-period{font-size:10px;color:#333;text-align:left;padding-left:4px}
+.game-history-table-row .gh-number{font-size:18px;font-weight:bold;font-family:'Courier New',monospace}
+.gh-num-red{color:#ff4757}
+.gh-num-green{color:#2ed573}
+.gh-num-violet{color:#a55eea}
+.game-history-table-row .gh-color-dots{display:flex;justify-content:center;gap:3px}
+.gh-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.gh-dot-green{background:#2ed573}
+.gh-dot-red{background:#ff4757}
+.gh-dot-violet{background:#a55eea}
+.gh-collapsed .game-history-table-row:nth-child(n+11){display:none}
+.gh-see-more-wrap{text-align:center;padding:0 12px 12px 12px}
+.gh-see-more-btn{width:100%;padding:10px;background:#fff;border:2px solid #F5C518;color:#D9A800;border-radius:25px;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit}
+.chart-container{background:#fdfae8;margin:0 12px 12px 12px;border-radius:12px;overflow:hidden}
+.chart-header{background:#F5C518;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;font-weight:bold;font-size:12px}
+.chart-stats{padding:10px 12px;font-size:11px}
+.chart-stats table{width:100%}
+.chart-num{width:20px;height:20px;border-radius:50%;display:inline-flex;justify-content:center;align-items:center;font-size:10px;font-weight:bold;background:#fff;color:#D9A800;border:1px solid #F5C518;margin:1px}
+.chart-data-row{padding:6px 12px;border-bottom:1px solid #f0e6b8;font-size:11px;display:flex;align-items:center;gap:8px}
+.chart-data-row .period-text{width:120px;font-size:10px;color:#333}
+.chart-data-row .nums-container{display:flex;gap:2px;flex:1}
+.chart-data-row .num-dot{width:18px;height:18px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:9px;font-weight:bold;background:#f5f5f5;color:#999;border:1px solid #ddd}
+.chart-data-row .num-dot.hit-red{background:#ff4757;color:#fff;border-color:#ff4757}
+.chart-data-row .num-dot.hit-green{background:#2ed573;color:#fff;border-color:#2ed573}
+.chart-data-row .num-dot.hit-violet{background:#a55eea;color:#fff;border-color:#a55eea}
+.chart-badge{width:20px;height:20px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:10px;font-weight:bold;color:#fff}
+.chart-badge.big{background:#fbc531}
+.chart-badge.small{background:#4facfe}
+.my-history-summary{background:linear-gradient(135deg,#FFD54F,#F5C518);margin:0 12px 12px 12px;border-radius:12px;padding:14px;color:#fff;display:flex;justify-content:space-around;text-align:center}
+.my-history-summary div h4{font-size:10px;opacity:.95;margin-bottom:4px}
+.my-history-summary div h3{font-size:18px;font-weight:bold}
+.my-history-item{background:#fff;margin:0 12px 8px 12px;padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.my-history-item .left h4{font-size:13px;color:#333;margin-bottom:3px}
+.my-history-item .left p{font-size:10px;color:#888}
+.my-history-item .right{text-align:right}
+.my-history-item .right .amount{font-size:15px;font-weight:bold}
+.my-history-item .right .status-tag{font-size:10px;padding:2px 8px;border-radius:10px;margin-top:3px;display:inline-block;font-weight:bold}
+.status-win{background:#d4edda;color:#28a745}
+.status-lose{background:#f8d7da;color:#dc3545}
+.bet-sheet-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;justify-content:center;align-items:flex-end}
+.bet-sheet{background:#fff;width:100%;max-width:400px;border-radius:20px 20px 0 0;overflow:hidden}
+.sheet-header{background:#F5C518;color:#fff;padding:12px;text-align:center}
+.sheet-header h3{font-size:14px;font-weight:normal}
+.sheet-header .selected-bet{background:#fff;color:#D9A800;padding:6px;border-radius:5px;margin-top:8px;font-weight:bold;font-size:14px}
+.sheet-body{padding:16px}
+.sheet-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sheet-row label{font-size:14px;font-weight:bold;color:#333}
+.balance-options{display:flex;gap:4px}
+.balance-opt{padding:6px 10px;border:1px solid #ddd;background:#f9f9f9;border-radius:5px;font-size:13px;cursor:pointer;font-weight:bold;color:#555}
+.balance-opt.active{background:#F5C518;color:#fff;border-color:#F5C518}
+.quantity-control{display:flex;align-items:center;gap:8px}
+.qty-btn{width:32px;height:32px;border:none;background:#F5C518;color:#fff;font-size:18px;border-radius:5px;cursor:pointer}
+.qty-input{width:70px;text-align:center;border:1px solid #ddd;border-radius:5px;padding:6px;font-size:14px;font-weight:bold;background:#f9f9f9;outline:none}
+.multiplier-options{display:flex;gap:4px;margin-bottom:16px}
+.mult-opt{flex:1;padding:8px 0;border:1px solid #ddd;background:#f9f9f9;border-radius:5px;font-size:13px;font-weight:bold;cursor:pointer;text-align:center;color:#555}
+.mult-opt.active{background:#F5C518;color:#fff;border-color:#F5C518}
+.checkbox-row{display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:13px;color:#555}
+.checkbox-row input[type="checkbox"]{width:18px;height:18px;accent-color:#F5C518}
+.checkbox-row span{color:#D9A800;font-weight:bold}
+.sheet-footer{display:flex;border-top:1px solid #eee}
+.sheet-footer button{flex:1;padding:14px;border:none;font-size:14px;font-weight:bold;cursor:pointer}
+.btn-cancel{background:#f1f2f6;color:#555}
+.btn-confirm{background:#F5C518;color:#fff}
+.win-popup-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:2000;justify-content:center;align-items:center}
+.win-popup{background:linear-gradient(180deg,#FFD54F,#F5C518);width:90%;max-width:320px;border-radius:25px;padding:24px 16px 16px 16px;text-align:center;position:relative}
+.win-icon-area{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:100px;height:100px;display:flex;justify-content:center;align-items:center}
+.win-icon-bg{width:70px;height:70px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:34px;border:4px solid #fff}
+.wing{position:absolute;top:10px;font-size:34px;color:rgba(255,255,255,.8)}
+.wing-left{left:20px;transform:scaleX(-1)}
+.wing-right{right:20px}
+.win-popup h2{color:#fff;font-size:20px;font-weight:bold;margin-top:45px;margin-bottom:16px}
+.win-results{display:flex;justify-content:center;gap:6px;margin-bottom:16px;font-size:12px;color:#fff}
+.win-results span{background:rgba(255,255,255,.3);padding:3px 8px;border-radius:5px}
+.win-receipt{background:#fff;border-radius:10px;padding:16px 12px;margin:0 auto 16px auto;width:90%}
+.win-receipt h3{color:#D9A800;font-size:14px;margin-bottom:8px;font-weight:bold}
+.win-receipt .final-amount{color:#2ed573;font-size:34px;font-weight:900;margin-bottom:8px}
+.win-receipt .period-info{color:#888;font-size:11px}
+.auto-close-text{color:#fff;font-size:12px;opacity:.95}
+.lose-popup-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:2000;justify-content:center;align-items:center}
+.lose-popup{background:linear-gradient(180deg,#b8c6db,#8a9bb8);width:90%;max-width:320px;border-radius:25px;padding:24px 16px 16px 16px;text-align:center;position:relative}
+.lose-popup .lose-icon-area{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:100px;height:100px;display:flex;justify-content:center;align-items:center}
+.lose-popup .lose-icon-bg{width:70px;height:70px;background:#c8d4e5;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:34px;border:4px solid #fff}
+.lose-popup h2{color:#fff;font-size:20px;font-weight:bold;margin-top:45px;margin-bottom:16px}
+.lose-popup .lose-results{display:flex;justify-content:center;gap:6px;margin-bottom:16px;font-size:12px;color:#fff}
+.lose-popup .lose-results span{background:rgba(255,255,255,.25);padding:3px 8px;border-radius:5px}
+.lose-popup .lose-receipt{background:#fff;border-radius:10px;padding:12px;margin:0 auto 16px auto;width:90%}
+.lose-popup .lose-receipt h3{color:#8a9bb8;font-size:14px;margin-bottom:5px}
+.lose-popup .lose-receipt .lose-amount{color:#8a9bb8;font-size:28px;font-weight:900;margin-bottom:5px}
+.lose-popup .lose-receipt .period-info{color:#888;font-size:11px}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.9);color:#fff;padding:10px 20px;border-radius:25px;font-size:13px;z-index:2000;display:none;text-align:center;max-width:90%}
+.profile-bg{background:linear-gradient(180deg,#FFD54F,#F5C518);padding:16px 16px 26px 16px;border-radius:0 0 30px 30px;position:relative;margin-bottom:-45px}
+.profile-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.profile-avatar{width:60px;height:60px;border-radius:50%;border:3px solid #fff;object-fit:cover;background:#ccc;cursor:pointer}
+.profile-avatar-wrap{position:relative;display:inline-block}
+.profile-avatar-edit{position:absolute;bottom:-4px;right:-4px;width:24px;height:24px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:12px;border:2px solid #F5C518;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.profile-details{flex:1;color:#fff}
+.profile-details .name-row{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:bold;margin-bottom:4px}
+.profile-details .vip-badge{background:#fff;color:#D9A800;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:bold}
+.profile-details .uid-row{display:flex;align-items:center;gap:4px;font-size:11px;background:rgba(255,255,255,.25);padding:2px 8px;border-radius:15px;width:fit-content}
+.profile-details .login-time{font-size:10px;opacity:.95;margin-top:4px}
+.total-balance-card{background:#fff;margin:0 12px;border-radius:12px;padding:16px;position:relative;z-index:10;margin-bottom:12px}
+.total-balance-card h3{font-size:13px;color:#555;margin-bottom:6px}
+.total-balance-card h1{font-size:28px;color:#333;display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.total-balance-card h1 span{font-size:18px;color:#888}
+.quick-actions{display:flex;justify-content:space-around;text-align:center}
+.action-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.action-icon{width:42px;height:42px;border-radius:10px;display:flex;justify-content:center;align-items:center;font-size:20px}
+.action-icon.deposit{background:#FFF8E0;color:#D9A800}
+.action-icon.withdraw{background:#d1ecf1;color:#17a2b8}
+.action-icon.vip{background:#f3e5f5;color:#a55eea}
+.action-item span{font-size:11px;color:#333;font-weight:500}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px;margin-bottom:12px}
+.menu-card{background:#fff;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.menu-card .icon{width:36px;height:36px;border-radius:10px;display:flex;justify-content:center;align-items:center;font-size:18px}
+.icon-blue{background:#d1ecf1;color:#17a2b8}
+.icon-green{background:#d4edda;color:#28a745}
+.icon-red{background:#FFF8E0;color:#D9A800}
+.icon-orange{background:#FFF8E0;color:#D9A800}
+.menu-card .text h4{font-size:13px;color:#333;margin-bottom:2px}
+.menu-card .text p{font-size:10px;color:#888}
+.notification-bar{background:#fff;margin:0 12px 12px 12px;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.notification-bar .left{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:bold;color:#333}
+.notification-bar .right{display:flex;align-items:center;gap:8px}
+.notification-badge{background:#F5C518;color:#fff;font-size:11px;padding:2px 7px;border-radius:10px;font-weight:bold}
+.cs-icon{position:fixed;bottom:95px;right:calc(50% - 190px);width:36px;height:36px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;z-index:500;overflow:hidden;border:2px solid #fff;touch-action:none;user-select:none}
+.cs-icon img{width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+.logout-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;margin:0 12px 16px 12px;padding:12px;border-radius:12px;border:2px solid #F5C518;color:#D9A800;font-size:14px;font-weight:bold;cursor:pointer}
+.logout-popup-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:4000;justify-content:center;align-items:center}
+.logout-popup{background:#fff;width:85%;max-width:300px;border-radius:20px;padding:20px 16px;text-align:center}
+.logout-popup .logout-icon-big{width:60px;height:60px;background:#FFF8E0;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:32px;color:#D9A800;margin:0 auto 12px auto}
+.logout-popup h3{font-size:17px;color:#333;margin-bottom:6px;font-weight:bold}
+.logout-popup p{font-size:12px;color:#888;margin-bottom:16px}
+.logout-popup .logout-buttons{display:flex;gap:10px}
+.logout-popup .logout-buttons button{flex:1;padding:10px;border:none;border-radius:25px;font-size:14px;font-weight:bold;cursor:pointer}
+.logout-popup .btn-logout-cancel{background:#f1f2f6;color:#555}
+.logout-popup .btn-logout-confirm{background:#F5C518;color:#fff}
+.inner-page-header{background:#F5C518;color:#fff;padding:12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.inner-page-header .back-btn{font-size:20px}
+.inner-page-header h2{font-size:16px;font-weight:bold;flex:1;text-align:center}
+.inner-page-header .history-link{font-size:12px;color:#fff;padding:4px 10px;border-radius:15px;background:rgba(255,255,255,.2);font-weight:bold;cursor:pointer}
+.inner-page-header .spacer{width:26px}
+.inner-page-content{padding:12px}
+.history-list-item{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.history-list-item .left h4{font-size:13px;color:#333;margin-bottom:3px}
+.history-list-item .left p{font-size:11px;color:#888}
+.history-list-item .right{text-align:right}
+.history-list-item .right .amount{font-size:15px;font-weight:bold}
+.history-list-item .right .status{font-size:10px;padding:2px 7px;border-radius:10px;margin-top:2px;display:inline-block}
+.status-success{background:#d4edda;color:#28a745}
+.status-pending{background:#fff3cd;color:#D9A800}
+.status-rejected{background:#f8d7da;color:#dc3545}
+.notif-item{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;border-left:4px solid #F5C518}
+.notif-item h4{font-size:13px;color:#333;margin-bottom:4px}
+.notif-item p{font-size:11.5px;color:#666}
+.notif-item .time{font-size:10px;color:#999;margin-top:4px}
+.bottom-nav{display:flex;justify-content:space-around;align-items:center;background:#fff;padding:8px 0;border-top:1px solid #eee;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:400px;z-index:999}
+.nav-item{text-align:center;font-size:10px;color:#888;cursor:pointer;flex:1}
+.nav-item.active{color:#D9A800;font-weight:bold}
+.nav-item .icon{font-size:20px;display:block;margin-bottom:2px}
+.center-nav{background:linear-gradient(135deg,#FFD54F,#F5C518);color:#fff;width:52px;height:52px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:20px;margin-top:-26px;cursor:pointer;border:3px solid #fff;position:relative}
+.center-nav .refer-label{font-size:9px;font-weight:bold;margin-top:1px}
+.refer-popup-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.55);z-index:5500;justify-content:center;align-items:center}
+.refer-popup{background:#fff;width:90%;max-width:340px;border-radius:22px;padding:20px 16px;text-align:center;position:relative}
+.refer-popup .refer-icon{width:66px;height:66px;background:linear-gradient(135deg,#FFD54F,#F5C518);border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:34px;color:#fff;margin:0 auto 10px}
+.refer-popup h3{font-size:18px;color:#333;margin-bottom:4px;font-weight:bold}
+.refer-popup .refer-sub{font-size:12px;color:#888;margin-bottom:14px}
+.refer-popup .refer-info-box{background:linear-gradient(135deg,#FFFBF0,#FFF3CD);border:1.5px dashed #F5C518;border-radius:14px;padding:12px;margin-bottom:10px}
+.refer-popup .refer-info-box .refer-lbl{font-size:10px;color:#888;margin-bottom:4px;font-weight:bold}
+.refer-popup .refer-info-box .refer-code{font-size:22px;font-weight:900;color:#D9A800;letter-spacing:3px;font-family:'Courier New',monospace}
+.refer-popup .refer-link-box{background:#f7f8fa;border:1px solid #eee;border-radius:12px;padding:8px 10px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.refer-popup .refer-link-box .refer-link-txt{flex:1;font-size:10px;color:#555;word-break:break-all;max-height:30px;overflow:hidden;text-align:left}
+.refer-popup .refer-link-box .refer-copy-btn{background:#F5C518;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer}
+.refer-popup .refer-buttons{display:flex;gap:8px}
+.refer-popup .refer-buttons button{flex:1;padding:11px;border:none;border-radius:26px;font-size:14px;font-weight:bold;cursor:pointer}
+.refer-popup .btn-refer-share{background:linear-gradient(90deg,#FFD54F,#F5C518);color:#fff}
+.refer-popup .btn-refer-close{background:#f1f2f6;color:#555}
+.refer-popup .close-x{position:absolute;top:10px;right:14px;font-size:22px;color:#ccc;cursor:pointer}
+.wallet-section-org{background:#fff;margin:12px;border-radius:12px;padding:16px 12px;text-align:center}
+.wallet-section-org h2{font-size:26px;color:#333;margin-bottom:4px;display:flex;justify-content:center;align-items:center;gap:6px}
+.wallet-section-org h2 span{font-size:18px;color:#888;cursor:pointer}
+.wallet-section-org p{font-size:12px;color:#888;margin-bottom:12px}
+.wallet-buttons-org{display:flex;justify-content:space-between;gap:12px}
+.btn-withdraw-org,.btn-deposit-org{flex:1;padding:10px;border:none;border-radius:25px;font-weight:bold;font-size:14px;cursor:pointer;color:#fff}
+.btn-withdraw-org{background-color:#F5C518}
+.btn-deposit-org{background-color:#2ed573}
+.wa-popup-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:3000;justify-content:center;align-items:center}
+.wa-popup{background:#fff;width:80%;max-width:250px;border-radius:16px;padding:16px 12px;text-align:center;position:relative}
+.wa-popup .wa-icon{width:44px;height:44px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;margin:0 auto 8px;padding:6px;box-sizing:border-box}
+.wa-popup .wa-icon img{width:100%;height:100%;object-fit:contain}
+.wa-popup h3{font-size:14px;color:#333;margin-bottom:3px;font-weight:bold}
+.wa-popup p{font-size:11px;color:#888;margin-bottom:10px}
+.wa-popup .wa-number{background:#f1f2f6;padding:6px;border-radius:6px;font-size:12px;font-weight:bold;color:#0088cc;margin-bottom:10px}
+.wa-popup .wa-buttons{display:flex;gap:6px}
+.wa-popup .wa-buttons button{flex:1;padding:7px;border:none;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer}
+.wa-popup .btn-wa-chat{background:#0088cc;color:#fff}
+.wa-popup .btn-wa-cancel{background:#f1f2f6;color:#555}
+.wa-popup .close-x{position:absolute;top:6px;right:10px;font-size:16px;color:#ccc;cursor:pointer}
+.empty-state{text-align:center;padding:40px 16px;color:#888}
+.empty-state .empty-icon{font-size:50px;margin-bottom:12px}
+.empty-state .empty-title{font-size:14px;font-weight:bold;color:#555;margin-bottom:4px}
+.number-pick-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.55);z-index:5000;justify-content:center;align-items:center}
+.number-pick-popup{background:#fff;width:92%;max-width:360px;border-radius:20px;padding:18px 14px;position:relative}
+.number-pick-popup h3{font-size:16px;color:#333;text-align:center;margin-bottom:4px;font-weight:bold}
+.number-pick-popup .sub{font-size:12px;color:#888;text-align:center;margin-bottom:14px}
+.number-pick-popup .pick-label{font-size:12px;font-weight:bold;color:#444;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.number-pick-popup .pick-label .count-badge{background:#F5C518;color:#fff;font-size:10px;padding:2px 8px;border-radius:12px;font-weight:bold}
+.number-pick-popup #newNumberInput{width:100%;padding:12px 14px;border:2px solid #eee;border-radius:12px;font-size:16px;font-weight:bold;text-align:center;outline:none;letter-spacing:2px;background:#fafafa;box-sizing:border-box;margin-bottom:5px;font-family:'Courier New',monospace}
+.number-pick-popup #newNumberInput:focus{border-color:#F5C518;background:#fff}
+.number-pick-popup #newNumberInput:disabled{background:#f0f0f0;color:#999}
+.number-pick-popup .input-hint{font-size:11px;color:#999;text-align:center;margin-bottom:12px;min-height:12px}
+.number-pick-popup .input-hint.error{color:#dc3545;font-weight:bold}
+.number-pick-popup .input-hint.success{color:#2ed573;font-weight:bold}
+.number-pick-popup .saved-numbers{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-height:44px;max-height:200px;overflow-y:auto;padding:6px;background:#f9f9f9;border-radius:12px;border:1px dashed #ddd}
+.number-pick-popup .saved-numbers .empty-msg{color:#aaa;font-size:12px;font-style:italic;text-align:center;padding:12px 6px;display:block}
+.number-pick-popup .num-card{background:#fff;border:1.5px solid #2ed573;border-left:5px solid #2ed573;border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.number-pick-popup .num-card .card-info{display:flex;align-items:center;gap:8px;flex:1}
+.number-pick-popup .num-card .card-index{width:24px;height:24px;background:#2ed573;color:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:11px;font-weight:bold}
+.number-pick-popup .num-card .card-number{font-size:14px;font-weight:bold;color:#333;font-family:'Courier New',monospace}
+.number-pick-popup .num-card .card-remove{width:24px;height:24px;background:#FFF8E0;color:#D9A800;border:none;border-radius:50%;font-size:14px;font-weight:bold;cursor:pointer}
+.number-pick-popup .popup-buttons{display:flex;gap:8px}
+.number-pick-popup .popup-buttons button{flex:1;padding:11px;border:none;border-radius:25px;font-size:14px;font-weight:bold;cursor:pointer}
+.number-pick-popup .btn-np-cancel{background:#f1f2f6;color:#555}
+.number-pick-popup .btn-np-save{background:#F5C518;color:#fff}
+.number-pick-popup .btn-np-save:disabled{background:#FFE082;cursor:not-allowed}
+.number-pick-popup .np-close{position:absolute;top:10px;right:14px;font-size:22px;color:#ccc;cursor:pointer}
+.wd-balance-card{background:linear-gradient(135deg,#FFD54F,#F5C518);margin:12px;border-radius:16px;padding:16px 18px;color:#fff;position:relative}
+.wd-balance-card .wd-label{font-size:12px;opacity:.95;margin-bottom:6px}
+.wd-balance-card .wd-amount{font-size:28px;font-weight:900;display:flex;align-items:center;gap:10px}
+.wd-balance-card .wd-refresh{font-size:18px;cursor:pointer}
+.wd-balance-card .wd-mask{position:absolute;bottom:12px;right:18px;font-size:10px;letter-spacing:3px;opacity:.6}
+.wd-vip-banner{background:linear-gradient(135deg,#FFD54F,#F5C518);margin:12px;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;color:#fff;cursor:pointer}
+.wd-vip-banner .left h4{font-size:14px;font-weight:bold}
+.wd-vip-banner .left p{font-size:11px;opacity:.9}
+.wd-vip-banner .right{font-size:24px}
+.wd-method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 12px 12px}
+.wd-method-card{background:#fff;border-radius:14px;padding:12px 10px;cursor:pointer;border:2px solid transparent;text-align:center;position:relative}
+.wd-method-card.active{border-color:#F5C518;background:linear-gradient(180deg,#FFFBF0,#fff)}
+.wd-method-card .wd-method-logo{width:46px;height:46px;border-radius:12px;display:flex;justify-content:center;align-items:center;font-size:10px;font-weight:900;color:#fff;margin:0 auto 6px}
+.wd-method-card .wd-method-logo.bkash{background:linear-gradient(135deg,#e2136e,#b3005a)}
+.wd-method-card .wd-method-logo.nagad{background:linear-gradient(135deg,#f7941d,#d97a0a)}
+.wd-method-card .wd-method-name{font-size:12px;font-weight:bold;color:#333}
+.wd-method-card .wd-method-sub{font-size:10px;color:#888;margin-top:2px}
+.wd-method-card .wd-check{position:absolute;top:6px;right:6px;width:20px;height:20px;background:#F5C518;color:#fff;border-radius:50%;display:none;justify-content:center;align-items:center;font-size:11px;font-weight:bold}
+.wd-method-card.active .wd-check{display:flex}
+.wd-selected-num{background:#fff;margin:0 12px 12px 12px;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;border:1.5px solid #f0f0f0}
+.wd-selected-num .wd-sn-icon{width:40px;height:40px;border-radius:10px;display:flex;justify-content:center;align-items:center;font-size:18px;color:#fff;background:linear-gradient(135deg,#FFD54F,#F5C518)}
+.wd-selected-num .wd-sn-info{flex:1}
+.wd-selected-num .wd-sn-info h4{font-size:14px;font-weight:bold;color:#222;margin-bottom:3px}
+.wd-selected-num .wd-sn-info p{font-size:12px;color:#666;letter-spacing:1px;font-family:'Courier New',monospace}
+.wd-selected-num .wd-sn-arrow{font-size:18px;color:#ccc}
+.wd-input-card{background:#fff;margin:0 12px 12px 12px;border-radius:14px;padding:14px}
+.wd-input-row{display:flex;align-items:center;background:#f7f8fa;border-radius:12px;padding:10px 14px;margin-bottom:12px;border:1.5px solid #eee}
+.wd-input-row .wd-symbol{font-size:20px;font-weight:bold;color:#D9A800;margin-right:8px}
+.wd-input-row input{flex:1;border:none;background:transparent;font-size:18px;font-weight:bold;color:#222;outline:none;min-width:0}
+.wd-info-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:10px}
+.wd-info-row .wd-lbl{color:#888}
+.wd-info-row .wd-val{color:#D9A800;font-weight:bold}
+.wd-info-row .wd-all-btn{background:transparent;border:1.5px solid #F5C518;color:#D9A800;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:bold;cursor:pointer}
+.wd-withdraw-btn{width:100%;padding:12px;background:#F5C518;color:#fff;border:none;border-radius:30px;font-size:14px;font-weight:bold;cursor:pointer}
+.wd-withdraw-btn:disabled{background:#d5d8dd;color:#8b8f96;cursor:not-allowed}
+.wd-rules-box{background:#fff;margin:0 12px 16px 12px;border-radius:14px;padding:14px 12px}
+.wd-rules-box .wd-rule{font-size:12px;color:#666;line-height:1.6;padding:4px 0;display:flex;gap:6px}
+.wd-rules-box .wd-rule .wd-bullet{color:#F5C518;font-size:13px}
+.wd-rules-box .wd-rule b{color:#D9A800}
+.wd-progress-wrap{background:#f7f8fa;border-radius:8px;height:6px;overflow:hidden;margin-top:5px;margin-bottom:3px}
+.wd-progress-bar{height:100%;background:linear-gradient(90deg,#2ed573,#26c06b);border-radius:8px}
+.wd-urgent-box{background:linear-gradient(135deg,#FFF8E0,#FFF3CD);border:2px dashed #F5C518;border-radius:12px;padding:10px 12px;margin:0 12px 16px 12px;text-align:center;color:#8B5A00;font-size:12px;font-weight:bold;line-height:1.5}
+.wd-urgent-box b{color:#B38800;font-size:13px;display:block;margin-bottom:3px}
+.wd-req-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.55);z-index:6000;justify-content:center;align-items:center}
+.wd-req-popup{background:#fff;width:88%;max-width:320px;border-radius:22px;padding:22px 18px;text-align:center}
+.wd-req-popup .wd-req-icon{width:66px;height:66px;background:linear-gradient(135deg,#FFD54F,#F5C518);border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:34px;color:#fff;margin:0 auto 12px;animation:pulse 1.6s infinite}
+.wd-req-popup h3{font-size:18px;color:#333;margin-bottom:8px;font-weight:bold}
+.wd-req-popup p{font-size:13px;color:#666;line-height:1.5;margin-bottom:6px}
+.wd-req-popup .wd-req-info{background:#FFF8E0;border:1.5px dashed #F5C518;border-radius:12px;padding:10px;margin:12px 0 14px;font-size:12px;color:#8B5A00;line-height:1.5;font-weight:bold}
+.wd-req-popup .wd-req-info strong{display:block;color:#B38800;margin-bottom:3px}
+.wd-req-popup button{width:100%;padding:12px;border:none;border-radius:28px;font-size:14px;font-weight:bold;cursor:pointer;background:linear-gradient(90deg,#FFD54F,#F5C518);color:#fff}
+.cs-search-wrap{padding:12px;background:#fff;position:sticky;top:52px;z-index:90;border-bottom:1px solid #eee}
+.cs-search-box{display:flex;align-items:center;gap:8px;background:#f1f2f6;border-radius:25px;padding:8px 14px}
+.cs-search-box input{flex:1;border:none;background:transparent;outline:none;font-size:13px;color:#333}
+.cs-search-box .cs-search-icon{font-size:15px;color:#F5C518}
+.cs-topics-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px}
+.cs-topic-card{background:#fff;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;border:2px solid transparent}
+.cs-topic-card.active{border-color:#F5C518;background:linear-gradient(180deg,#FFFBF0,#fff)}
+.cs-topic-card .topic-icon{width:40px;height:40px;border-radius:12px;display:flex;justify-content:center;align-items:center;font-size:20px;margin:0 auto 5px;color:#fff}
+.cs-topic-card .topic-name{font-size:11px;font-weight:bold;color:#333}
+.cs-topic-card .topic-count{font-size:9px;color:#999;margin-top:2px}
+.topic-icon.deposit{background:linear-gradient(135deg,#2ed573,#26c06b)}
+.topic-icon.withdraw{background:linear-gradient(135deg,#FFD54F,#F5C518)}
+.topic-icon.bonus{background:linear-gradient(135deg,#ffcc00,#ff9500)}
+.topic-icon.account{background:linear-gradient(135deg,#4facfe,#00c6ff)}
+.topic-icon.game{background:linear-gradient(135deg,#a55eea,#8e44ad)}
+.topic-icon.password{background:linear-gradient(135deg,#ffa502,#e67e22)}
+.topic-icon.refer{background:linear-gradient(135deg,#fd79a8,#e84393)}
+.topic-icon.complaint{background:linear-gradient(135deg,#F5C518,#D9A800)}
+.topic-icon.contact{background:linear-gradient(135deg,#0088cc,#006699)}
+.cs-questions-section{padding:0 12px 16px 12px;display:none}
+.cs-questions-section.active{display:block}
+.cs-section-title{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding-top:8px}
+.cs-section-title .bar{width:4px;height:16px;background:#F5C518;border-radius:2px}
+.cs-section-title h3{font-size:14px;color:#333;font-weight:bold}
+.cs-q-item{background:#fff;border-radius:12px;margin-bottom:8px;overflow:hidden;border:1.5px solid #f0f0f0}
+.cs-q-item.open{border-color:#F5C518}
+.cs-q-header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;cursor:pointer}
+.cs-q-header .q-text{flex:1;font-size:13px;font-weight:600;color:#333}
+.cs-q-header .q-arrow{width:24px;height:24px;background:#f1f2f6;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:11px;color:#888}
+.cs-q-item.open .q-arrow{background:#F5C518;color:#fff;transform:rotate(180deg)}
+.cs-q-answer{max-height:0;overflow:hidden;background:#fafbfc}
+.cs-q-item.open .cs-q-answer{max-height:600px;border-top:1px solid #f0f0f0}
+.cs-q-answer .answer-inner{padding:12px 14px;font-size:12px;color:#555;line-height:1.6}
+.cs-q-answer .answer-inner strong{color:#D9A800}
+.cs-q-answer .answer-inner .highlight{background:#FFF3CD;padding:2px 5px;border-radius:4px;color:#8B5A00;font-weight:bold}
+.cs-q-answer .answer-inner ul{margin:5px 0 5px 16px}
+.cs-q-answer .answer-inner li{margin-bottom:4px}
+.cs-q-answer .answer-inner .ans-actions{display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed #eee}
+.cs-q-answer .answer-inner .ans-actions button{flex:1;padding:7px;border:none;border-radius:18px;font-size:11px;font-weight:bold;cursor:pointer}
+.ans-btn-helpful{background:#e8f8f0;color:#1a7a4a}
+.ans-btn-agent{background:linear-gradient(90deg,#0088cc,#006699);color:#fff}
+.cs-live-agent-box{background:linear-gradient(135deg,#0088cc,#006699);margin:0 12px 12px 12px;border-radius:16px;padding:14px;color:#fff;display:flex;align-items:center;gap:12px;cursor:pointer}
+.cs-live-agent-box .la-icon{width:48px;height:48px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:26px;overflow:hidden;padding:6px;box-sizing:border-box}
+.cs-live-agent-box .la-icon img{width:100%;height:100%;object-fit:contain}
+.cs-live-agent-box .la-info{flex:1}
+.cs-live-agent-box .la-info h4{font-size:14px;font-weight:bold;margin-bottom:3px}
+.cs-live-agent-box .la-info p{font-size:11px;opacity:.95}
+.cs-live-agent-box .la-arrow{font-size:20px}
+.cs-no-result{text-align:center;padding:30px 16px;color:#999;display:none}
+.cs-no-result .nr-icon{font-size:40px;margin-bottom:8px}
+.cs-no-result .nr-title{font-size:14px;font-weight:bold;color:#666;margin-bottom:4px}
+.cs-no-result .nr-desc{font-size:12px}
+.dp-balance-card{background:linear-gradient(135deg,#FFD54F,#F5C518);margin:10px 12px;border-radius:16px;padding:14px;color:#fff;position:relative;min-height:110px}
+.dp-bal-label{font-size:12px;opacity:.95;margin-bottom:8px;display:flex;align-items:center;gap:6px;font-weight:bold}
+.dp-bal-amount{font-size:32px;font-weight:900;display:flex;align-items:center;gap:10px}
+.dp-bal-refresh{font-size:20px;cursor:pointer}
+.dp-bal-mask{position:absolute;bottom:12px;right:18px;font-size:10px;letter-spacing:3px;opacity:.65}
+.dp-method-row{display:flex;gap:8px;padding:0 12px;margin-bottom:12px;position:relative;z-index:5}
+.dp-method-item{flex:1;background:#fff;border-radius:14px;padding:10px 5px;text-align:center;cursor:pointer;border:2px solid transparent;position:relative}
+.dp-method-item.active{border-color:#F5C518}
+.dp-method-item span{font-size:11px;font-weight:bold;color:#333;display:block;margin-top:5px;pointer-events:none}
+.dp-method-icon{width:44px;height:44px;border-radius:50%;display:flex;justify-content:center;align-items:center;margin:0 auto;color:#fff;font-weight:900;font-style:italic;position:relative;overflow:hidden}
+.dp-logo-nagad{background:radial-gradient(circle at 30% 30%,#ff9a3c,#e74c3c);font-size:12px}
+.dp-logo-bkash{background:linear-gradient(135deg,#e2136e,#a01050);font-size:12px}
+.dp-logo-rocket{background:linear-gradient(135deg,#8e44ad,#5b2c8b);font-size:10px}
+.dp-amount-section{background:#fff;margin:0 12px 12px 12px;border-radius:16px;padding:14px 12px}
+.dp-amount-header{font-size:15px;font-weight:900;color:#222;margin-bottom:12px}
+.dp-amount-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.dp-amount-btn{background:#fff;border:1.5px solid #eee;border-radius:10px;padding:12px 5px;font-size:15px;font-weight:900;color:#D9A800;cursor:pointer;font-family:inherit}
+.dp-amount-btn.selected{background:#FFFBF0;border-color:#F5C518}
+.dp-amount-btn .dp-cur{color:#ccc;font-size:12px;margin-right:2px;font-weight:normal}
+.dp-input-wrap{display:flex;align-items:center;background:#f7f8fa;border-radius:12px;padding:12px 14px;border:1.5px solid #eee}
+.dp-input-wrap .dp-sym{color:#D9A800;font-size:20px;font-weight:bold;margin-right:10px;opacity:.7}
+.dp-input-wrap input{flex:1;border:none;background:transparent;font-size:14px;color:#333;outline:none;min-width:0}
+.dp-clear-btn{font-size:18px;color:#ccc;cursor:pointer;padding:0 4px}
+.dp-instructions{background:#fff;margin:0 12px 16px 12px;border-radius:16px;padding:14px}
+.dp-inst-header{font-size:14px;font-weight:900;color:#222;margin-bottom:12px}
+.dp-inst-row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.dp-inst-label{font-size:12px;color:#555;font-weight:600}
+.dp-inst-method{font-size:14px;font-weight:bold;color:#222;margin-top:3px}
+.dp-submit-btn{background:#c8c8c8;color:#fff;border:none;padding:10px 24px;border-radius:24px;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit}
+.dp-submit-btn.active{background:linear-gradient(90deg,#FFD54F,#F5C518)}
+.dpc-header{background:#8B5A00;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dpc-header-left{flex:1;min-width:0}
+.dpc-title{font-size:20px;font-weight:900;line-height:1.1}
+.dpc-sub{font-size:11px;margin-top:3px;opacity:.95}
+.dpc-pay-btn{background:#F5C518;color:#fff;border:none;padding:7px 12px;border-radius:20px;font-size:10px;font-weight:900;cursor:pointer;flex-shrink:0}
+.dpc-music{width:36px;height:36px;background:#F5C518;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:20px;flex-shrink:0}
+.dpc-body{background:#fff;margin:10px;border-radius:16px;padding:16px 14px 20px}
+.dpc-warn-red{color:#B38800;font-size:12.5px;font-weight:bold;line-height:1.5;margin-bottom:14px;text-align:center}
+.dpc-method-card{border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;color:#fff;margin-bottom:18px}
+.dpc-method-logo{width:50px;height:50px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:12px;font-weight:900;flex-shrink:0;font-style:italic;text-align:center;padding:4px;box-sizing:border-box}
+.dpc-method-name{font-size:20px;font-weight:900;font-style:italic}
+.dpc-label{font-size:14px;font-weight:900;color:#222;margin-bottom:8px;display:block}
+.dpc-label .red{color:#B38800}
+.dpc-desc{font-size:13px;color:#222;margin-bottom:12px;line-height:1.4;font-weight:500}
+.dpc-desc .red{color:#B38800;font-weight:900}
+.dpc-desc b{color:#B38800}
+.dpc-wallet-box{background:#f7f8fa;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border:1.5px solid #eee;gap:8px}
+.dpc-wallet-box span{font-size:18px;font-weight:900;color:#222;letter-spacing:1.5px;font-family:'Courier New',monospace;word-break:break-all}
+.dpc-copy-btn{background:transparent;border:none;font-size:22px;color:#F5C518;cursor:pointer;padding:4px;flex-shrink:0}
+.dpc-trxid-input{width:100%;padding:14px;border:2px solid #F5C518;border-radius:10px;font-size:14px;outline:none;background:#fff;box-sizing:border-box;font-family:inherit;color:#333;font-weight:600;text-align:center}
+.dpc-confirm-btn{width:100%;padding:12px;background:#fff;color:#666;border:1.5px solid #ccc;border-radius:12px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:16px;font-family:inherit}
+.dpc-warn-block{color:#B38800;font-size:12.5px;font-weight:bold;line-height:1.6;margin-top:18px}
+.dpc-warn-title{font-size:14px;margin-bottom:2px}
+.dpc-footer-note{color:#aaa;font-size:11.5px;line-height:1.6;margin-top:14px;padding-top:12px;border-top:1px dashed #eee}
+.dpc-footer-note b{color:#888}
+.dpc-bottom-tabs{display:flex;margin:10px;border-radius:12px;overflow:hidden}
+.dpc-tab{flex:1;padding:12px 5px;text-align:center;font-size:13px;font-weight:900;letter-spacing:0.5px;color:#fff;cursor:pointer}
+.dpc-tab1{background:linear-gradient(135deg,#f39c12,#e67e22)}
+.dpc-tab2,.dpc-tab3{background:#000}
+.avatar-pick-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.55);z-index:7000;justify-content:center;align-items:center}
+.avatar-pick-popup{background:#fff;width:92%;max-width:360px;border-radius:20px;padding:18px 14px;position:relative;max-height:85vh;overflow-y:auto}
+.avatar-pick-popup h3{font-size:16px;color:#333;text-align:center;margin-bottom:4px;font-weight:bold}
+.avatar-pick-popup .sub{font-size:12px;color:#888;text-align:center;margin-bottom:14px}
+.avatar-pick-popup .ap-close{position:absolute;top:10px;right:14px;font-size:22px;color:#ccc;cursor:pointer}
+.avatar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.avatar-opt{background:#f7f8fa;border-radius:14px;padding:8px;cursor:pointer;border:2.5px solid transparent;text-align:center;transition:all .2s}
+.avatar-opt.selected{border-color:#F5C518;background:linear-gradient(180deg,#FFFBF0,#fff);transform:scale(1.05)}
+.avatar-opt img{width:100%;aspect-ratio:1/1;border-radius:12px;object-fit:cover;display:block}
+.avatar-opt .av-name{font-size:10px;color:#666;margin-top:5px;font-weight:bold}
+.avatar-opt.selected .av-name{color:#D9A800}
+.avatar-pick-popup .popup-buttons{display:flex;gap:8px}
+.avatar-pick-popup .popup-buttons button{flex:1;padding:11px;border:none;border-radius:25px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit}
+.avatar-pick-popup .btn-np-cancel{background:#f1f2f6;color:#555}
+.avatar-pick-popup .btn-np-save{background:#F5C518;color:#fff}
+.avatar-pick-popup .btn-np-save:disabled{background:#FFE082;cursor:not-allowed}
+.vip-popup-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:7000;justify-content:center;align-items:center;overflow-y:auto;padding:20px 0}
+.vip-popup{background:#fff;width:92%;max-width:380px;border-radius:22px;padding:0 0 18px 0;position:relative;max-height:90vh;overflow-y:auto}
+.vip-close{position:absolute;top:10px;right:14px;font-size:24px;color:#fff;cursor:pointer;z-index:10;font-weight:bold}
+.vip-header{background:linear-gradient(135deg,#FFD54F,#F5C518,#D9A800);padding:24px 16px 20px 16px;text-align:center;border-radius:22px 22px 0 0;color:#fff}
+.vip-crown{font-size:52px;margin-bottom:6px}
+.vip-level-big{font-size:26px;font-weight:900;letter-spacing:1px}
+.vip-sub{font-size:12px;opacity:.95;margin-top:4px}
+.vip-progress-card{background:#f7f8fa;margin:14px;border-radius:14px;padding:14px}
+.vip-progress-top{display:flex;justify-content:space-between;font-size:12px;color:#555;margin-bottom:8px;font-weight:bold}
+.vip-progress-bar-wrap{background:#e0e0e0;border-radius:10px;height:10px;overflow:hidden;margin-bottom:8px}
+.vip-progress-bar{height:100%;background:linear-gradient(90deg,#FFD54F,#F5C518,#D9A800);border-radius:10px;transition:width .4s}
+.vip-progress-text{display:flex;justify-content:space-between;font-size:11px;color:#666}
+.vip-progress-text b{color:#D9A800}
+.vip-stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 14px;margin-bottom:14px}
+.vip-stat{background:#f7f8fa;border-radius:12px;padding:10px 6px;text-align:center}
+.vip-stat-icon{font-size:22px;margin-bottom:4px}
+.vip-stat-label{font-size:10px;color:#888;margin-bottom:3px}
+.vip-stat-val{font-size:13px;font-weight:bold;color:#D9A800}
+.vip-bonus-box{background:linear-gradient(135deg,#FFFBF0,#FFF3CD);border:2px dashed #F5C518;border-radius:16px;padding:16px;margin:0 14px;text-align:center}
+.vip-bonus-header{font-size:13px;color:#8B5A00;font-weight:bold;margin-bottom:8px}
+.vip-bonus-amount{font-size:34px;font-weight:900;color:#D9A800;margin-bottom:12px;letter-spacing:1px}
+.vip-claim-btn{width:100%;padding:12px;background:linear-gradient(90deg,#FFD54F,#F5C518);color:#fff;border:none;border-radius:28px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;margin-bottom:8px}
+.vip-claim-btn:disabled{background:#d5d8dd;color:#8b8f96;cursor:not-allowed}
+.vip-note{font-size:11px;color:#8B5A00;font-weight:bold}
+.vip-profile-header{background:linear-gradient(135deg,#FFD54F,#F5C518);padding:16px;border-radius:0 0 25px 25px;color:#fff;margin-bottom:12px}
+.vip-profile-top{display:flex;align-items:center;gap:12px}
+.vip-profile-top .vip-icon{font-size:40px}
+.vip-profile-top .vip-info h2{font-size:20px;font-weight:900}
+.vip-profile-top .vip-info p{font-size:12px;opacity:.9}
+.vip-exp-box{background:rgba(255,255,255,.2);border-radius:12px;padding:10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.vip-exp-box .exp-label{font-size:12px}
+.vip-exp-box .exp-value{font-size:16px;font-weight:900}
+.vip-exp-box .exp-time{font-size:11px;opacity:.9}
+.vip-level-card{background:#fff;margin:0 12px 12px 12px;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);border-left:5px solid #F5C518}
+.vip-level-card.locked{opacity:.7;border-left-color:#ccc}
+.vip-level-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.vip-level-header h3{font-size:16px;color:#333}
+.vip-level-header .vip-status{font-size:11px;font-weight:bold;padding:3px 10px;border-radius:12px}
+.vip-status.achieved{background:#d4edda;color:#28a745}
+.vip-status.locked{background:#f1f2f6;color:#888}
+.vip-level-progress{background:#f0f0f0;border-radius:8px;height:8px;overflow:hidden;margin:8px 0}
+.vip-level-progress .bar{height:100%;background:linear-gradient(90deg,#FFD54F,#F5C518);border-radius:8px;transition:width .4s}
+.vip-level-details{display:flex;justify-content:space-between;font-size:12px;color:#555;margin-top:4px}
+.vip-benefits{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.vip-benefit-item{background:#f9f9f9;border-radius:10px;padding:8px;text-align:center;border:1px solid #eee}
+.vip-benefit-item .b-icon{font-size:20px;margin-bottom:4px;display:block}
+.vip-benefit-item .b-label{font-size:10px;color:#888}
+.vip-benefit-item .b-value{font-size:13px;font-weight:900;color:#D9A800}
+.vip-claim-btn-small{background:#F5C518;color:#fff;border:none;padding:6px 12px;border-radius:15px;font-size:11px;font-weight:bold;cursor:pointer;margin-top:6px}
+.vip-claim-btn-small:disabled{background:#ccc;cursor:not-allowed}
+.download-app-btn{position:fixed;bottom:105px;left:calc(50% - 190px);background:linear-gradient(135deg,#2ed573,#26c06b);color:#fff;padding:6px 10px;border-radius:20px;font-size:10px;font-weight:bold;display:flex;align-items:center;gap:4px;z-index:1000;box-shadow:0 3px 8px rgba(46,213,115,.4);cursor:pointer;border:2px solid #fff;transition:transform 0.2s;line-height:1}
+.download-app-btn:active{transform:scale(0.92)}
+.download-app-btn .dl-icon{font-size:14px;animation:pulse 2s infinite}
+.dl-popup-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.55);z-index:8000;justify-content:center;align-items:center}
+.dl-popup{background:#fff;width:88%;max-width:300px;border-radius:20px;padding:20px 16px 14px;text-align:center;position:relative}
+.dl-popup .dl-close{position:absolute;top:8px;right:14px;font-size:22px;color:#ccc;cursor:pointer}
+.dl-popup .dl-head{font-size:15px;font-weight:900;color:#333;margin-bottom:4px;white-space:nowrap}
+.dl-popup .dl-sub{font-size:11.5px;color:#888;margin-bottom:16px}
+.dl-action-btn{width:100%;padding:11px;border:none;border-radius:26px;font-size:13px;font-weight:bold;cursor:pointer;margin-bottom:8px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px}
+.dl-install{background:linear-gradient(90deg,#2ed573,#26c06b);color:#fff}
+.dl-uninstall{background:#f1f2f6;color:#dc3545;border:1.5px solid #ffd7db}
+</style>
+</head>
+<body>
+
+<!-- 🔒 LOCK GUARD SCREEN -->
+<div id="lockGuard">
+    <div style="font-size:80px;margin-bottom:20px">🔒</div>
+    <h1 style="color:#ff4757;font-size:28px;font-weight:900;letter-spacing:2px;margin-bottom:14px">LOCKED ID</h1>
+    <p style="color:#8b98b8;font-size:15px;line-height:1.7;max-width:320px;text-align:center">This ID has been locked. You cannot access this app.</p>
+</div>
+
+<div class="splash-screen" id="splashScreen">
+    <div class="splash-music-icon">🎵</div>
+    <div class="splash-image-container">
+        <div class="graphics-fallback">
+            <div class="spin-ring">🎰</div>
+            <div class="cards">🃏</div>
+            <div class="dice">🎲</div>
+        </div>
+    </div>
+    <div class="splash-text">Withdraw fast, safe and stable</div>
+    <div class="splash-logo">
+        <svg width="50" height="50" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-right: 10px;">
+            <path d="M20 70 C20 40, 50 20, 80 30 C90 35, 95 50, 80 70 C70 80, 50 80, 40 70" stroke="white" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="40" cy="70" r="8" fill="white"/>
+            <path d="M50 50 L65 35 L65 65 Z" fill="white"/>
+        </svg>
+        <span class="logo-text">Khelo Bangladesh</span>
+    </div>
+    <div class="splash-loading"></div>
+</div>
+
+<div class="app-container">
+
+<div id="auth-screen">
+    <div class="auth-header">
+        <div class="auth-header-top">
+            <div class="auth-back-btn">←</div>
+            <div class="auth-logo">Khelo Bangladesh</div>
+            <div class="auth-lang">🇺🇸 EN</div>
+        </div>
+        <p>Please register by phone number</p>
+    </div>
+    <div class="auth-form-area">
+        <div id="registerForm">
+            <div class="auth-tabs"><div class="auth-tab active">Register your phone</div></div>
+            <div class="auth-form-group">
+                <label>📱 Phone number</label>
+                <div class="auth-input-box">
+                    <select id="countryCode"><option value="+880">+880</option></select>
+                    <input type="tel" id="regPhone" placeholder="Phone number">
+                </div>
+            </div>
+            <div class="auth-form-group">
+                <label>🔒 Set password (min 8 characters)</label>
+                <div class="auth-input-box">
+                    <input type="password" id="regPassword" placeholder="Set password (8+ characters)" maxlength="20">
+                    <span class="eye-icon" onclick="togglePassword('regPassword', this)"></span>
+                </div>
+            </div>
+            <div class="auth-form-group">
+                <label>🔒 Confirm password</label>
+                <div class="auth-input-box">
+                    <input type="password" id="regConfirmPassword" placeholder="Confirm password" maxlength="20">
+                    <span class="eye-icon" onclick="togglePassword('regConfirmPassword', this)"></span>
+                </div>
+            </div>
+            <div class="auth-form-group">
+                <label>🎁 Invite code</label>
+                <div class="auth-input-box">
+                    <input type="text" id="regInviteCode" value="17642796844" readonly>
+                </div>
+            </div>
+            <div class="auth-checkbox-group">
+                <input type="checkbox" id="agreeTerms">
+                <label for="agreeTerms">I have read and agree <span>【Privacy Agreement】</span></label>
+            </div>
+            <button class="btn-auth-submit" onclick="handleRegister()">Register</button>
+            <button class="btn-auth-link" onclick="switchToLogin()">I have an account? Login</button>
+        </div>
+        <div id="loginForm" class="hidden">
+            <div class="auth-tabs"><div class="auth-tab active">Login</div></div>
+            <div class="auth-form-group">
+                <label>📱 Phone number</label>
+                <div class="auth-input-box">
+                    <select id="loginCountryCode"><option value="+880">+880</option></select>
+                    <input type="tel" id="loginPhone" placeholder="Phone number">
+                </div>
+            </div>
+            <div class="auth-form-group">
+                <label>🔒 Password</label>
+                <div class="auth-input-box">
+                    <input type="password" id="loginPassword" placeholder="Password">
+                    <span class="eye-icon" onclick="togglePassword('loginPassword', this)"></span>
+                </div>
+            </div>
+            <button class="btn-auth-submit" onclick="handleLogin()" style="margin-top:10px">Login</button>
+            <button class="btn-auth-link" onclick="switchToRegister()">Don't have an account? Register</button>
+        </div>
+    </div>
+</div>
+
+<div id="main-app-content" style="display:none">
+
+<div class="page active" id="page-home">
+    <div class="home-header">
+        <div class="home-logo">Khelo Bangladesh</div>
+        <div class="music-btn">🎵</div>
+    </div>
+    <div class="aviator-banner">
+        <h2>Aviator</h2>
+        <div class="cashout-list">
+            <div>Cash Out 15x Get <b>৳300</b></div>
+            <div>Cash Out 20x Get <b>৳800</b></div>
+            <div>Cash Out 30x Get <b>৳1200</b></div>
+            <div>Cash Out 50x Get <b>৳1500</b></div>
+        </div>
+        <div class="terms"><b>Terms:</b> Minimum bet 100 Tk</div>
+        <button class="detail-btn-small" onclick="showToast('🔥 Aviator Detail')">🔥 Detail</button>
+    </div>
+    <div class="home-notice">
+        <div class="left"><span>🔊</span><span>Customer service is only TELEGRAM.</span></div>
+        <button class="detail-btn" onclick="showToast('📢 Notice')">Detail</button>
+    </div>
+    <div class="home-grid-3">
+        <div class="home-grid-item grid-popular" onclick="showToast('🏆 Popular')"><div class="icon-big">🏆</div><span>Popular</span></div>
+        <div class="home-grid-item grid-lottery" onclick="showToast('🎰 Lottery')"><div class="icon-big">🎰</div><span>Lottery</span></div>
+        <div class="home-grid-item grid-slots" onclick="showToast('🎰 Slots')"><div class="icon-big">🎰</div><span>Slots</span></div>
+    </div>
+    <div class="lottery-section-title"><div class="bar"></div><h3>Lottery</h3></div>
+    <div class="game-list-item" onclick="openPage('page-game')">
+        <div class="game-info"><h4>Win Go</h4><p>Guess Number<br>Green/Red/Violet to win</p></div>
+        <div class="game-icon">🎯</div>
+    </div>
+    <div class="game-list-item" onclick="showToast('🎲 K3 Game')">
+        <div class="game-info"><h4>K3</h4><p>Big/Small/Odd/Even</p></div>
+        <div class="game-icon">🎲</div>
+    </div>
+    <div class="game-list-item trxwin" onclick="showToast('💎 Trx Win')">
+        <div class="game-info"><h4>Trx Win</h4><p>Green/Red/Violet</p></div>
+        <div class="game-icon">💎</div>
+    </div>
+</div>
+
+<div class="page" id="page-game">
+    <div class="header">
+        <div class="back-btn" onclick="openPage('page-home')">←</div>
+        <h1>Khelo Bangladesh</h1>
+        <div class="icons"><span>🎧</span><span>🎵</span></div>
+    </div>
+    <div class="wallet-section">
+        <h2 id="balance-display">৳0.00 <span onclick="refreshBalance(event)" style="cursor:pointer; color:#ccc; font-size:20px;">↻</span></h2>
+        <p>💼 Wallet balance</p>
+        <div class="wallet-buttons">
+            <button class="btn-withdraw" onclick="openPage('page-withdraw')">Withdraw</button>
+            <button class="btn-deposit" onclick="openPage('page-deposit')">Deposit</button>
+        </div>
+    </div>
+    <div class="wingo-tabs-container">
+        <button class="wingo-tab-btn active" onclick="switchTab(this, 30, 'WinGo 30sec')"><div class="clock-icon">⏱️</div>WinGo<br>30sec</button>
+        <button class="wingo-tab-btn" onclick="switchTab(this, 60, 'WinGo 1min')"><div class="clock-icon">⏱️</div>WinGo<br>1 Min</button>
+        <button class="wingo-tab-btn" onclick="switchTab(this, 180, 'WinGo 3min')"><div class="clock-icon">⏱️</div>WinGo<br>3 Min</button>
+        <button class="wingo-tab-btn" onclick="switchTab(this, 300, 'WinGo 5min')"><div class="clock-icon">⏱️</div>WinGo<br>5 Min</button>
+    </div>
+    <div class="wingo-header-card">
+        <div class="wingo-left-col">
+            <button class="how-to-play-btn" onclick="showToast('📖 How to play')"><span>📖</span> How to play</button>
+            <div class="wingo-period-label" id="active-game-label">WinGo 30sec</div>
+            <div class="wingo-balls-row" id="wingo-balls-row"></div>
+        </div>
+        <div class="wingo-right-col">
+            <div class="time-remaining-label">Time remaining</div>
+            <div class="timer-boxes-new">
+                <div class="timer-box-new" id="timer-m1">0</div>
+                <div class="timer-box-new" id="timer-m2">0</div>
+                <div class="timer-box-new colon">:</div>
+                <div class="timer-box-new" id="timer-s1">3</div>
+                <div class="timer-box-new" id="timer-s2">0</div>
+            </div>
+            <div class="period-number-new" id="period-number">---</div>
+        </div>
+    </div>
+    <div class="betting-section">
+        <div id="betLockOverlay" class="bet-lock-overlay">
+            <div class="bet-lock-content"><span class="lock-icon">🔒</span><span class="lock-text">Betting closed</span><span class="lock-sub">Please wait for the next round...</span></div>
+        </div>
+        <div class="color-options">
+            <button class="color-btn green" onclick="openBetSheet('Green')">Green</button>
+            <button class="color-btn violet" onclick="openBetSheet('Violet')">Violet</button>
+            <button class="color-btn red" onclick="openBetSheet('Red')">Red</button>
+        </div>
+        <div class="number-grid" id="number-grid"></div>
+        <div class="multiplier-row">
+            <button class="multi-btn random">Random</button>
+            <button class="multi-btn active">X1</button>
+            <button class="multi-btn">X5</button>
+            <button class="multi-btn">X10</button>
+            <button class="multi-btn">X20</button>
+            <button class="multi-btn">X50</button>
+            <button class="multi-btn">X100</button>
+        </div>
+        <div class="big-small-container">
+            <button class="bs-btn btn-big" onclick="openBetSheet('Big')">Big</button>
+            <button class="bs-btn btn-small" onclick="openBetSheet('Small')">Small</button>
+        </div>
+    </div>
+    <div class="bottom-wingo-tabs">
+        <button class="wingo-tab-btn active" onclick="switchWingoTab('wingo-game-history',this)">Game history</button>
+        <button class="wingo-tab-btn" onclick="switchWingoTab('wingo-chart',this)">Chart</button>
+        <button class="wingo-tab-btn" onclick="switchWingoTab('wingo-my-history',this)">My History</button>
+    </div>
+    <div class="wingo-content active" id="wingo-game-history">
+        <div class="game-history-table">
+            <div class="game-history-table-header"><div>Period</div><div>Number</div><div>Big Small</div><div>Color</div></div>
+            <div id="game-history-rows"></div>
+        </div>
+        <div class="gh-see-more-wrap"><button class="gh-see-more-btn" id="ghSeeMoreBtn" onclick="toggleGameHistory()">👁️ See more</button></div>
+    </div>
+    <div class="wingo-content" id="wingo-chart">
+        <div class="chart-container">
+            <div class="chart-header"><div>Period</div><div>Number</div></div>
+            <div class="chart-stats"><table><tr><td>Statistic</td><td colspan="2">(last 100 Periods)</td></tr><tr><td>Winning Numbers</td><td colspan="2" id="chart-numbers-row"></td></tr></table></div>
+            <div id="chart-data-rows"></div>
+        </div>
+    </div>
+    <div class="wingo-content" id="wingo-my-history">
+        <div class="my-history-summary">
+            <div><h4>Total Bets</h4><h3 id="my-total-bets">0</h3></div>
+            <div><h4>Total Wins</h4><h3 class="win" id="my-total-wins">0</h3></div>
+            <div><h4>Total Loss</h4><h3 id="my-total-loss">0</h3></div>
+        </div>
+        <div id="my-history-list"></div>
+        <div id="my-history-empty" style="text-align:center;color:#888;padding:30px;font-size:13px">No bets yet.</div>
+    </div>
+</div>
+
+<div class="page" id="page-account">
+    <div class="profile-bg">
+        <div class="profile-top">
+            <div class="profile-avatar-wrap">
+                <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=boy&backgroundColor=b6e3f4" alt="Profile" class="profile-avatar" id="profileAvatarImg" onclick="openAvatarPicker()">
+                <div class="profile-avatar-edit" onclick="openAvatarPicker()">✏️</div>
+            </div>
+            <div class="profile-details">
+                <div class="name-row">👑 <span class="vip-badge" onclick="openPage('page-vip')" style="cursor:pointer">VIP0</span></div>
+                <div class="uid-row">UID | <span id="uid-display">------</span> 📋</div>
+                <div class="login-time">Last login: <span id="login-time-display">--</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="total-balance-card">
+        <h3>Total balance</h3>
+        <h1 id="account-balance">৳0.00 <span onclick="refreshBalance(event)" style="cursor:pointer">↻</span></h1>
+        <div class="quick-actions">
+            <div class="action-item" onclick="openPage('page-deposit')"><div class="action-icon deposit">💰</div><span>Deposit</span></div>
+            <div class="action-item" onclick="openPage('page-withdraw')"><div class="action-icon withdraw">💳</div><span>Withdraw</span></div>
+            <div class="action-item" onclick="openPage('page-vip')"><div class="action-icon vip">👑</div><span>VIP</span></div>
+        </div>
+    </div>
+    <div class="menu-grid">
+        <div class="menu-card" onclick="openPage('page-game-history')"><div class="icon icon-blue">📊</div><div class="text"><h4>Game History</h4><p>My game history</p></div></div>
+        <div class="menu-card" onclick="openPage('page-transaction')"><div class="icon icon-green">📝</div><div class="text"><h4>Transaction</h4><p>My transactions</p></div></div>
+        <div class="menu-card" onclick="openPage('page-deposit-history')"><div class="icon icon-red">📥</div><div class="text"><h4>Deposit</h4><p>Deposit history</p></div></div>
+        <div class="menu-card" onclick="openPage('page-withdraw-history')"><div class="icon icon-orange">📤</div><div class="text"><h4>Withdraw</h4><p>Withdraw history</p></div></div>
+        <div class="menu-card" onclick="openPage('page-cs-board')"><div class="icon icon-blue">🎧</div><div class="text"><h4>Customer Service</h4><p>Help & Support</p></div></div>
+    </div>
+    <div class="notification-bar" onclick="openPage('page-notification')">
+        <div class="left">🔔 Notification</div>
+        <div class="right"><span class="notification-badge" id="notifBadge">0</span><span>➔</span></div>
+    </div>
+    <button class="logout-btn" onclick="openLogoutPopup()">🚪 Logout</button>
+</div>
+
+<div class="page" id="page-vip">
+    <div class="inner-page-header"><div class="back-btn" onclick="openPage('page-account')">←</div><h2>VIP Membership</h2><div class="spacer"></div></div>
+    <div class="vip-profile-header">
+        <div class="vip-profile-top"><div class="vip-icon">👑</div><div class="vip-info"><h2 id="vipPageLevel">VIP 1</h2><p>Total bet: <span id="vipPageTotalBetted">৳0</span></p></div></div>
+        <div class="vip-exp-box"><div><div class="exp-label">My EXP</div><div class="exp-value" id="vipPageExp">0 EXP</div></div><div style="text-align:right"><div class="exp-label">Payout time</div><div class="exp-value" id="vipPagePayout">23 Days</div></div></div>
+    </div>
+    <div id="vipLevelsContainer"></div>
+</div>
+
+<div class="page" id="page-deposit">
+    <div id="depositMainScreen">
+        <div class="inner-page-header"><div class="back-btn" onclick="openPage('page-account')">←</div><h2>Deposit</h2><div class="history-link" onclick="openPage('page-deposit-history')">History</div></div>
+        <div class="dp-balance-card">
+            <div class="dp-bal-label">💳 Balance</div>
+            <div class="dp-bal-amount"><span id="dpBalance">৳0.00</span> <span class="dp-bal-refresh" onclick="refreshBalance(event)" style="cursor:pointer">🔄</span></div>
+            <div class="dp-bal-mask">**** ****</div>
+        </div>
+        <div class="dp-method-row">
+            <div class="dp-method-item active" data-method="Nagad" onclick="selectDepMethod('Nagad', this)"><div class="dp-method-icon dp-logo-nagad">নগদ</div><span>Nagad</span></div>
+            <div class="dp-method-item" data-method="Bkash" onclick="selectDepMethod('Bkash', this)"><div class="dp-method-icon dp-logo-bkash">bKash</div><span>bKash</span></div>
+            <div class="dp-method-item" data-method="Rocket" onclick="selectDepMethod('Rocket', this)"><div class="dp-method-icon dp-logo-rocket">Rocket</div><span>Rocket</span></div>
+        </div>
+        <div class="dp-amount-section">
+            <div class="dp-amount-header">💰 Deposit amount</div>
+            <div class="dp-amount-grid" id="dpAmountGrid"></div>
+            <div class="dp-input-wrap">
+                <span class="dp-sym">৳</span>
+                <input type="number" id="depositInputAmount" placeholder="৳300 - ৳50,000">
+                <span class="dp-clear-btn" onclick="clearDepositAmount()">⊗</span>
+            </div>
+        </div>
+        <div class="dp-instructions">
+            <div class="dp-inst-header">📋 Recharge instructions</div>
+            <div class="dp-inst-row">
+                <div>
+                    <div class="dp-inst-label">Recharge Method:</div>
+                    <div class="dp-inst-method" id="dpMethodLabel">Nagad</div>
+                </div>
+                <button class="dp-submit-btn" id="dpSubmitBtn" onclick="goToDepositConfirm()">Deposit</button>
+            </div>
+        </div>
+    </div>
+    <div id="depositConfirmScreen" style="display:none">
+        <div class="dpc-header">
+            <div class="dpc-header-left">
+                <div class="dpc-title">BDT <span id="dpcAmount">300</span></div>
+                <div class="dpc-sub">Do not send more or less</div>
+            </div>
+            <button class="dpc-pay-btn">PAY SERVICE</button>
+            <div class="dpc-music">🎵</div>
+        </div>
+        <div class="dpc-body">
+            <div class="dpc-warn-red">If you change the amount (BDT <span id="dpcAmount2">300</span>), you will not get credit.</div>
+            <div class="dpc-method-card" id="dpcMethodCard">
+                <div class="dpc-method-logo" id="dpcLogoBox">নগদ</div>
+                <div class="dpc-method-name" id="dpcMethodTitle">NAGAD Deposit</div>
+            </div>
+            <label class="dpc-label">Wallet No *</label>
+            <div class="dpc-desc">This <b id="dpcMethodName1">NAGAD</b> number only accepts <span class="red">Send Money</span></div>
+            <div class="dpc-wallet-box">
+                <span id="dpcWalletNumber">01328949109</span>
+                <button class="dpc-copy-btn" onclick="copyDepositNumber()">📋</button>
+            </div>
+            <label class="dpc-label">Enter Send Money TrxID <span class="red">(required)</span></label>
+            <input type="text" id="depositTrxId" class="dpc-trxid-input" placeholder="Enter TrxID" maxlength="30">
+            <button class="dpc-confirm-btn" onclick="confirmDepositFromPage()">Confirm</button>
+            <div class="dpc-warn-block">
+                <div class="dpc-warn-title">Warning:</div>
+                Please fill in the transaction ID correctly, otherwise the score will fail!
+            </div>
+            <div class="dpc-footer-note">Please confirm that you are sending money to the <b id="dpcMethodName2">NAGAD</b> deposit wallet number.</div>
+        </div>
+        <div class="dpc-bottom-tabs">
+            <div class="dpc-tab dpc-tab1">Khelo Bangladesh</div>
+            <div class="dpc-tab dpc-tab2">AI</div>
+            <div class="dpc-tab dpc-tab3">STEP</div>
+        </div>
+    </div>
+</div>
+
+<div class="page" id="page-withdraw">
+    <div class="inner-page-header"><div class="back-btn" onclick="openPage('page-account')">←</div><h2>Withdraw</h2><div class="history-link" onclick="openPage('page-withdraw-history')">History</div></div>
+    <div class="inner-page-content" style="padding:0;">
+        <input type="text" id="withdrawNumber" style="display:none;">
+        <div class="wd-vip-banner" onclick="openPage('page-vip')">
+            <div class="left"><h4>👑 VIP Membership</h4><p>Play more, get more bonus!</p></div>
+            <div class="right">➔</div>
+        </div>
+        <div class="wd-balance-card">
+            <div class="wd-label">💳 Available balance</div>
+            <div class="wd-amount"><span id="wdBalanceDisplay">৳0.00</span> <span class="wd-refresh" onclick="refreshBalance(event)" style="cursor:pointer">🔄</span></div>
+            <div class="wd-mask">**** ****</div>
+        </div>
+        <div class="wd-method-grid">
+            <div class="wd-method-card active" data-method="Nagad" onclick="selectWdMethodCard('Nagad', this)"><div class="wd-check">✓</div><div class="wd-method-logo nagad">NAGAD</div><div class="wd-method-name">Nagad</div><div class="wd-method-sub">Personal</div></div>
+            <div class="wd-method-card" data-method="Bkash" onclick="selectWdMethodCard('Bkash', this)"><div class="wd-check">✓</div><div class="wd-method-logo bkash">bKash</div><div class="wd-method-name">Bkash</div><div class="wd-method-sub">Personal</div></div>
+        </div>
+        <div class="wd-selected-num" onclick="openNumberPickPopup()">
+            <div class="wd-sn-icon" id="wdSnIcon">🟠</div>
+            <div class="wd-sn-info"><h4 id="wdMethodName">NAGAD</h4><p id="wdSelectedNumber">Set number</p></div>
+            <div class="wd-sn-arrow">›</div>
+        </div>
+        <div class="wd-input-card">
+            <div class="wd-input-row"><span class="wd-symbol">৳</span><input type="number" id="withdrawInputAmount" placeholder="0" min="0"></div>
+            <div class="wd-info-row"><span class="wd-lbl">Withdrawable: <b style="color:#D9A800" id="wdWithdrawable">৳0.00</b></span><button class="wd-all-btn" onclick="setMaxWithdraw()">All</button></div>
+            <div class="wd-info-row"><span class="wd-lbl">You receive</span><span class="wd-val" id="wdReceiveAmount">৳0.00</span></div>
+            <button class="wd-withdraw-btn" id="wdWithdrawBtn" onclick="confirmWithdrawFromPage()">Withdraw</button>
+        </div>
+        <div class="wd-urgent-box"><b>⏰ Withdraw time 2 hours</b>If time exceeds, contact customer service.</div>
+        <div class="wd-rules-box">
+            <div class="wd-rule"><span class="wd-bullet">◆</span><span>Need to bet <b id="wdTurnoverNeed">৳0.00</b> to withdraw</span></div>
+            <div class="wd-rule" style="flex-direction:column;align-items:flex-start;gap:2px;"><div style="display:flex;gap:6px;"><span class="wd-bullet">◆</span><span>Progress: <b id="wdTurnoverProgressText">৳0.00 / ৳0.00</b></span></div><div class="wd-progress-wrap" style="width:100%;"><div class="wd-progress-bar" id="wdTurnoverBar" style="width:0%"></div></div></div>
+            <div class="wd-rule"><span class="wd-bullet">◆</span><span>Withdraw time <b>00:00-23:55</b></span></div>
+            <div class="wd-rule"><span class="wd-bullet">◆</span><span>Range <b>৳300 - ৳25,000</b></span></div>
+        </div>
+    </div>
+</div>
+
+<div class="page" id="page-game-history"><div class="inner-page-header"><div class="back-btn" onclick="openPage('page-account')">←</div><h2>Game History</h2><div class="spacer"></div></div><div class="inner-page-content" id="game-history-list"></div></div>
+<div class="page" id="page-transaction"><div class="inner-page-header"><div class="back-btn" onclick="openPage('page-account')">←</div><h2>Transaction History</h2><div class="spacer"></div></div><div class="inner-page-content" id="transaction-list"></div></div>
+<div class="page" id="page-deposit-history"><div class="inner-page-header"><div class="back-btn" onclick="openPage('page-deposit')">←</div><h2>Deposit History</h2><div class="spacer"></div></div><div class="inner-page-content" id="deposit-history-list"></div></div>
+<div class="page" id="page-withdraw-history"><div class="inner-page-header"><div class="back-btn" onclick="openPage('page-withdraw')">←</div><h2>Withdrawal History</h2><div class="spacer"></div></div><div class="inner-page-content" id="withdraw-history-list"></div></div>
+<div class="page" id="page-notification"><div class="inner-page-header"><div class="back-btn" onclick="openPage('page-account')">←</div><h2>Notifications</h2><div class="spacer"></div></div><div class="inner-page-content" id="notification-list"></div></div>
+
+<div class="page" id="page-cs-board">
+    <div class="inner-page-header"><div class="back-btn" onclick="openPage('page-account')">←</div><h2>🎧 Customer Service</h2><div class="spacer"></div></div>
+    <div class="cs-search-wrap"><div class="cs-search-box"><span class="cs-search-icon">🔍</span><input type="text" id="csSearchInput" placeholder="Type your issue..." oninput="csSearch(this.value)"></div></div>
+    <div class="cs-topics-grid" id="csTopicsGrid"></div>
+    <div class="cs-questions-section" id="csQuestionsSection"><div class="cs-section-title"><div class="bar"></div><h3 id="csSectionTitle">Select a question</h3></div><div id="csQuestionsList"></div></div>
+    <div class="cs-no-result" id="csNoResult"><div class="nr-icon">🔎</div><div class="nr-title">Nothing found</div><div class="nr-desc">Try different keywords</div></div>
+    <div class="cs-live-agent-box" onclick="openTgPopup()"><div class="la-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram"></div><div class="la-info"><h4>Live Agent Support</h4><p>Chat 24/7 on Telegram</p></div><div class="la-arrow">›</div></div>
+</div>
+
+<div class="bottom-nav">
+    <div class="nav-item active" onclick="openPage('page-home', this)"><span class="icon">🏠</span>Home</div>
+    <div class="nav-item" onclick="openPage('page-game', this)"><span class="icon">🎮</span>Game</div>
+    <div class="center-nav" onclick="openReferPopup()">🎁<span class="refer-label">Refer</span></div>
+    <div class="nav-item" onclick="openPage('page-withdraw', this)"><span class="icon">💳</span>Withdraw</div>
+    <div class="nav-item" onclick="openPage('page-account', this)"><span class="icon">👤</span>Account</div>
+</div>
+
+</div>
+</div>
+
+<div class="cs-icon" id="csIcon" onclick="handleCsIconClick(event)"><img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram" draggable="false"></div>
+
+<div class="download-app-btn" id="downloadAppBtn" onclick="openDlPopup()"><span class="dl-icon">📥</span></div>
+
+<div class="dl-popup-overlay" id="dlPopupOverlay"><div class="dl-popup"><span class="dl-close" onclick="closeDlPopup()">×</span><div class="dl-head">📱 Khelo Bangladesh App</div><p class="dl-sub">Add to home screen to use like an app</p><button class="dl-action-btn dl-install" onclick="installApp()">📥 Install / Add to Home Screen</button><button class="dl-action-btn dl-uninstall" onclick="uninstallApp()">🗑️ Uninstall</button></div></div>
+
+<div class="avatar-pick-overlay" id="avatarPickOverlay">
+    <div class="avatar-pick-popup">
+        <span class="ap-close" onclick="closeAvatarPicker()">×</span>
+        <h3>🎨 Select Profile Picture</h3><p class="sub">Choose your favorite cartoon</p><div class="avatar-grid" id="avatarGrid"></div>
+        <div class="popup-buttons"><button class="btn-np-cancel" onclick="closeAvatarPicker()">Cancel</button><button class="btn-np-save" id="avatarSaveBtn" onclick="saveAvatar()" disabled>Save</button></div>
+    </div>
+</div>
+
+<div class="refer-popup-overlay" id="referPopupOverlay">
+    <div class="refer-popup">
+        <span class="close-x" onclick="closeReferPopup()">×</span>
+        <div class="refer-icon">🎁</div><h3>Refer & Earn</h3><p class="refer-sub">Invite friends and earn</p>
+        <div class="refer-info-box"><div class="refer-lbl">Invitation Code</div><div class="refer-code" id="referCodeDisplay">17642796844</div></div>
+        <div class="refer-link-box"><div class="refer-link-txt" id="referLinkDisplay">https://ephemeral-smakager-b9d315.netlify.app/index.html</div><button class="refer-copy-btn" onclick="copyReferLink()">Copy</button></div>
+        <div class="refer-buttons"><button class="btn-refer-close" onclick="closeReferPopup()">Close</button><button class="btn-refer-share" onclick="shareReferLink()">Share</button></div>
+    </div>
+</div>
+
+<div class="bet-sheet-overlay" id="betSheetOverlay">
+    <div class="bet-sheet">
+        <div class="sheet-header"><h3 id="sheetPeriodTitle">WinGo 30sec</h3><div class="selected-bet" id="selectedBetText">Select Small</div></div>
+        <div class="sheet-body">
+            <div class="sheet-row"><label>Balance</label><div class="balance-options"><button class="balance-opt active" onclick="selectBalance(1,this)">1</button><button class="balance-opt" onclick="selectBalance(10,this)">10</button><button class="balance-opt" onclick="selectBalance(100,this)">100</button><button class="balance-opt" onclick="selectBalance(1000,this)">1000</button></div></div>
+            <div class="sheet-row"><label>Quantity</label><div class="quantity-control"><button class="qty-btn" onclick="changeQuantity(-1)">-</button><input type="number" class="qty-input" id="quantityInput" value="1" min="1" inputmode="numeric"><button class="qty-btn" onclick="changeQuantity(1)">+</button></div></div>
+            <div class="multiplier-options"><button class="mult-opt active" onclick="selectMultiplier(1,this)">X1</button><button class="mult-opt" onclick="selectMultiplier(5,this)">X5</button><button class="mult-opt" onclick="selectMultiplier(10,this)">X10</button><button class="mult-opt" onclick="selectMultiplier(20,this)">X20</button><button class="mult-opt" onclick="selectMultiplier(50,this)">X50</button><button class="mult-opt" onclick="selectMultiplier(100,this)">X100</button></div>
+            <div class="checkbox-row"><input type="checkbox" id="betAgreeCheckbox" checked><label for="betAgreeCheckbox">I agree <span>《Pre-sale rules》</span></label></div>
+        </div>
+        <div class="sheet-footer"><button class="btn-cancel" onclick="closeBetSheet()">Cancel</button><button class="btn-confirm" id="confirmBetBtn" onclick="confirmBet()">Total ৳1.00</button></div>
+    </div>
+</div>
+
+<div class="win-popup-overlay" id="winPopupOverlay"><div class="win-popup"><div class="win-icon-area"><div class="wing wing-left">🪽</div><div class="win-icon-bg">🚀</div><div class="wing wing-right">🪽</div></div><h2>Congratulations</h2><div class="win-results"><span>Result</span><span id="popupColor">Red</span><span id="popupNumber">6</span><span id="popupType">Big</span></div><div class="win-receipt"><h3>You Won</h3><div class="final-amount" id="popupFinalAmount">৳1900.00</div><div class="period-info" id="popupGameLabel">Period: WinGo 30sec</div><div class="period-info" id="popupPeriod">---</div></div><div class="auto-close-text">⏱️ 3 seconds auto close</div></div></div>
+
+<div class="lose-popup-overlay" id="losePopupOverlay"><div class="lose-popup"><div class="lose-icon-area"><div class="wing wing-left">🪽</div><div class="lose-icon-bg">💧</div><div class="wing wing-right">🪽</div></div><h2>Sorry</h2><div class="lose-results"><span>Result</span><span id="losePopupColor">Red</span><span id="losePopupNumber">0</span><span id="losePopupType">Small</span></div><div class="lose-receipt"><h3>Lose</h3><div class="lose-amount" id="losePopupAmount">৳10.00</div><div class="period-info" id="losePopupGameLabel">Period: WinGo 30sec</div><div class="period-info" id="losePopupPeriod">---</div></div><div class="auto-close-text">⏱️ 3 seconds auto close</div></div></div>
+
+<div class="wa-popup-overlay" id="waPopupOverlay"><div class="wa-popup"><span class="close-x" onclick="closeTgPopup()">×</span><div class="wa-icon"><img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram"></div><h3>Customer Service</h3><p>Contact us on Telegram</p><div class="wa-number">✈️ @agent5428756</div><div class="wa-buttons"><button class="btn-wa-cancel" onclick="closeTgPopup()">Close</button><button class="btn-wa-chat" onclick="openTelegram()">Chat</button></div></div></div>
+
+<div class="number-pick-overlay" id="numberPickOverlay">
+    <div class="number-pick-popup">
+        <span class="np-close" onclick="closeNumberPickPopup()">×</span><h3>📞 Withdraw Number Set</h3><p class="sub">Only these 5 numbers can receive withdrawal</p>
+        <label class="pick-label"><span>New number</span><span class="count-badge"><span id="npCount">0</span>/5</span></label>
+        <input type="tel" id="newNumberInput" placeholder="01XXXXXXXXX" maxlength="11" inputmode="numeric" autocomplete="off">
+        <div class="input-hint" id="npHint">Type 11 digits to auto-add as card</div>
+        <label class="pick-label" style="margin-top:12px"><span>Saved numbers</span></label>
+        <div class="saved-numbers" id="savedNumbersList"><span class="empty-msg">No numbers yet</span></div>
+        <div class="popup-buttons"><button class="btn-np-cancel" onclick="closeNumberPickPopup()">Cancel</button><button class="btn-np-save" id="npSaveBtn" onclick="saveWithdrawNumbers()" disabled>Save</button></div>
+    </div>
+</div>
+
+<div class="logout-popup-overlay" id="logoutPopupOverlay"><div class="logout-popup"><div class="logout-icon-big">🚪</div><h3>Logout?</h3><p>Are you sure?</p><div class="logout-buttons"><button class="btn-logout-cancel" onclick="closeLogoutPopup()">Cancel</button><button class="btn-logout-confirm" onclick="confirmLogout()">Logout</button></div></div></div>
+
+<div class="wd-req-overlay" id="wdReqOverlay"><div class="wd-req-popup"><div class="wd-req-icon">⏱️</div><h3>Withdraw Request Submitted</h3><p>Your withdrawal request has been received.</p><div class="wd-req-info"><strong>⏳ Takes 2 hours to complete</strong>Please be patient.</div><button onclick="closeWdReqPopup()">OK</button></div></div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const INVITATION_LINK="https://ephemeral-smakager-b9d315.netlify.app/index.html",INVITATION_CODE="17642796844",ADMIN_TELEGRAM_URL="https://t.me/agent5428756",REGISTRATION_BONUS=105,MIN_WITHDRAW=300,MIN_DEPOSIT=300,VAT_RATE=.02,BONUS_TURNOVER_MULTIPLIER=10,DEPOSIT_TURNOVER_MULTIPLIER=3;
+const DEPOSIT_NUMBERS={'Nagad':'01328949109','Bkash':'01774093202','Rocket':'01328949109'};let selectedDepMethod='Nagad',selectedDepAmount=0;
+const DEP_AMOUNTS=['300','500','700','1K','2K','3K','5K','10K','15K','20K','25K','50K'];
+let balance=0,hasReceivedBonus=false,currentUID="",appBootCompleted=false,gameLoopStarted=false,bootInProgress=false;
+let myAdminControl=null,adminControlListener=null;
+let csDragState={isDragging:false,moved:false,startX:0,startY:0,offsetX:0,offsetY:0};
+const isOnline=()=>navigator.onLine===true;
+function checkImageLoad(url,timeout=3e3){return new Promise(resolve=>{const img=new Image;let resolved=false;const timer=setTimeout(()=>{if(!resolved){resolved=true;img.src='';resolve(false)}},timeout);img.onload=()=>{if(!resolved){resolved=true;clearTimeout(timer);resolve(true)}};img.onerror=()=>{if(!resolved){resolved=true;clearTimeout(timer);resolve(false)}};img.src=url+'?_='+Date.now()})}
+async function verifyRealInternet(){if(navigator.onLine===false)return false;return await checkImageLoad('https://www.google.com/favicon.ico',3e3)}
+function lockEverything(){const lock=document.getElementById('internetLockScreen');document.body.classList.add('offline-locked');if(lock){lock.classList.add('show');lock.style.display='flex'}['splashScreen','auth-screen','main-app-content'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));if(gameInterval){clearInterval(gameInterval);gameInterval=null;gameLoopStarted=false}}
+function unlockEverything(){const lock=document.getElementById('internetLockScreen');document.body.classList.remove('offline-locked');if(lock){lock.classList.remove('show');lock.style.display='none'}}
+async function updateInternetLock(){if(navigator.onLine===false){lockEverything();return}const online=await verifyRealInternet();if(!online){lockEverything();return}unlockEverything();if(!appBootCompleted){restartAppFromSplash();return}const main=document.getElementById('main-app-content');if(main&&main.style.display==='none'){if(loadSession()){main.style.display='block';updateUIDDisplay();updateLoginTime();initApp()}else{document.getElementById('auth-screen').style.display='flex'}}if(!gameLoopStarted&&main&&main.style.display!=='none'){startGameLoop();gameLoopStarted=true}}
+async function manualRetry(){const btn=document.querySelector('#internetLockScreen .il-btn');if(btn){btn.innerText='⏳ Checking...';btn.disabled=true}const online=await verifyRealInternet();if(btn){btn.innerText='🔄 Retry';btn.disabled=false}if(online){unlockEverything();if(!appBootCompleted)restartAppFromSplash();showToast("✅ Internet connected!")}else showToast("❌ Still no internet")}
+function restartAppFromSplash(){appBootCompleted=false;gameLoopStarted=false;if(gameInterval){clearInterval(gameInterval);gameInterval=null}const splash=document.getElementById('splashScreen');if(splash){splash.style.display='flex';splash.classList.remove('hide')}document.getElementById('auth-screen').style.display='none';document.getElementById('main-app-content').style.display='none';setTimeout(bootApp,3e3)}
+async function bootApp(){if(navigator.onLine===false){lockEverything();return}const online=await verifyRealInternet();if(!online){lockEverything();return}if(appBootCompleted)return;appBootCompleted=true;const splash=document.getElementById('splashScreen');if(splash){splash.classList.add('hide');setTimeout(()=>{splash.style.display='none';if(loadSession()){document.getElementById('auth-screen').style.display='none';document.getElementById('main-app-content').style.display='block';updateUIDDisplay();updateLoginTime();initApp()}else{document.getElementById('auth-screen').style.display='flex'}},500)}}
+async function firebaseSaveUser(uid,phone,password){if(!db)return;try{const deviceInfo=navigator.userAgent;await db.ref('users/'+uid).set({uid:uid,phone:phone,password:password,createdAt:Date.now(),lastSeen:Date.now(),online:true,banned:false,isLocked:false,deviceInfo:deviceInfo,balance:REGISTRATION_BONUS,totalBetted:0,totalWins:0,totalLoss:0})}catch(e){console.error('Firebase:',e)}}
+async function firebaseUpdateUser(){if(!db||!currentUID)return;try{await db.ref('users/'+currentUID).update({lastSeen:Date.now(),online:true,balance:balance,totalBetted:totalBettedAmount,totalWins:myTotalWins,totalLoss:myTotalLoss})}catch(e){}}
+setInterval(firebaseUpdateUser,5e3);
+
+// 👇👇👇 এই ফাংশনটি আপডেট করা হয়েছে 👇👇👇
+async function firebaseSaveDeposit(amount,method,trxId){
+    if(!db||!currentUID)return;
+    try{
+        await db.ref('deposits/'+currentUID+'/'+Date.now()).set({
+            uid:currentUID,
+            amount:amount,
+            method:method,
+            trxId:trxId,
+            status:"Pending", // 👈 এটি যোগ করা হয়েছে
+            time:new Date().toLocaleString('en-GB'),
+            timestamp:Date.now()
+        })
+    }catch(e){}
+}
+// 👆👆👆 আপডেট শেষ 👆👆👆
+
+async function firebaseSaveWithdraw(amount,method,number){if(!db||!currentUID)return;try{const wid='WD'+Date.now();await db.ref('withdraws/'+currentUID+'/'+wid).set({wid:wid,uid:currentUID,amount,method,number,status:'Pending',time:new Date().toLocaleString('en-GB'),timestamp:Date.now()});return wid}catch(e){return null}}
+function startAdminControlListener(){if(!db||!currentUID)return;if(adminControlListener)adminControlListener.off();adminControlListener=db.ref('users/'+currentUID+'/adminControl');adminControlListener.on('value',snap=>{myAdminControl=snap.val()})}
+
+function startLockSystemListener(){
+    if(!db||!currentUID)return;
+    db.ref('users/'+currentUID+'/isLocked').on('value',snap=>{
+        const lockGuard = document.getElementById('lockGuard');
+        if(snap.val()===true){
+            if(lockGuard) lockGuard.style.display='flex';
+            try { document.body.style.overflow = 'hidden'; } catch(e){}
+        } else {
+            if(lockGuard) lockGuard.style.display='none';
+            try { document.body.style.overflow = ''; } catch(e){}
+        }
+    });
+}
+
+function generateUniqueUID(){const timestamp=Date.now().toString().slice(-6);const random=Math.floor(100+Math.random()*900);return(timestamp+random).slice(-8)}
+function updateUIDDisplay(){const el=document.getElementById('uid-display');if(el)el.innerText=currentUID||"------"}
+function updateLoginTime(){const el=document.getElementById('login-time-display');if(el){const now=new Date();el.innerText=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')}}
+function updateBalanceDisplay(){const bd=document.getElementById('balance-display');const ab=document.getElementById('account-balance');if(bd)bd.innerHTML='৳'+balance.toFixed(2)+' <span onclick="refreshBalance(event)" style="cursor:pointer; color:#ccc; font-size:20px;">↻</span>';if(ab)ab.innerHTML='৳'+balance.toFixed(2)+' <span onclick="refreshBalance(event)" style="cursor:pointer">↻</span>'}
+function showToast(msg){const t=document.getElementById('toast');if(!t)return;t.innerText=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
+async function refreshBalance(event){if(event){event.stopPropagation();const el=event.target;if(el){el.style.transition='transform 0.6s';el.style.transform='rotate(360deg)';setTimeout(()=>{el.style.transform='rotate(0deg)'},650)}}if(!isOnline()){lockEverything();return}showToast('🔄 Updating balance...');if(db&&currentUID){try{const snap=await db.ref('users/'+currentUID+'/balance').once('value');const newBal=parseFloat(snap.val())||0;if(Math.abs(newBal-balance)>0.01){balance=newBal;saveSession();showToast('✅ New balance: ৳'+balance.toFixed(2))}else{showToast('✅ Balance: ৳'+balance.toFixed(2))}updateBalanceDisplay();updateDepositBalance();updateWithdrawPageBalance();flashBalance()}catch(e){updateBalanceDisplay();showToast('⚠️ Could not refresh')}}}
+function flashBalance(){['balance-display','account-balance','dpBalance','wdBalanceDisplay'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.style.transition='all 0.4s';el.style.color='#2ed573';el.style.transform='scale(1.08)';setTimeout(()=>{el.style.color='';el.style.transform='scale(1)'},500)})}
+const EYE_OPEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+function togglePassword(id,el){const input=document.getElementById(id);if(input.type==='password'){input.type='text';el.innerHTML=EYE_OFF}else{input.type='password';el.innerHTML=EYE_OPEN}}
+function saveSession(){localStorage.setItem('dkwin_logged_in','true');localStorage.setItem('dkwin_uid',currentUID);localStorage.setItem('dkwin_balance',balance.toFixed(2));localStorage.setItem('dkwin_bonus_received',hasReceivedBonus?'true':'false');localStorage.setItem('dkwin_pending_bonus',pendingBonus.toFixed(2));localStorage.setItem('dkwin_total_bonus_claimed',totalBonusClaimed.toFixed(2));localStorage.setItem('dkwin_bonus_turnover_base',bonusTurnoverBase.toFixed(2));localStorage.setItem('dkwin_total_deposit',totalDepositAmount.toFixed(2));localStorage.setItem('dkwin_total_betted',totalBettedAmount.toFixed(2))}
+function loadSession(){if(localStorage.getItem('dkwin_logged_in')==='true'){currentUID=localStorage.getItem('dkwin_uid')||'';balance=parseFloat(localStorage.getItem('dkwin_balance')||'0');hasReceivedBonus=localStorage.getItem('dkwin_bonus_received')==='true';pendingBonus=parseFloat(localStorage.getItem('dkwin_pending_bonus')||'0');totalBonusClaimed=parseFloat(localStorage.getItem('dkwin_total_bonus_claimed')||'0');bonusTurnoverBase=parseFloat(localStorage.getItem('dkwin_bonus_turnover_base')||'0');totalDepositAmount=parseFloat(localStorage.getItem('dkwin_total_deposit')||'0');totalBettedAmount=parseFloat(localStorage.getItem('dkwin_total_betted')||'0');return true}return false}
+function clearSession(){['dkwin_logged_in','dkwin_uid','dkwin_balance','dkwin_bonus_received','dkwin_phone','dkwin_pending_bonus','dkwin_total_bonus_claimed','dkwin_bonus_turnover_base','dkwin_total_deposit','dkwin_total_betted','dkwin_user_password'].forEach(k=>localStorage.removeItem(k))}
+let totalDepositAmount=parseFloat(localStorage.getItem('dkwin_total_deposit')||'0');
+let totalBettedAmount=parseFloat(localStorage.getItem('dkwin_total_betted')||'0');
+let bonusTurnoverBase=parseFloat(localStorage.getItem('dkwin_bonus_turnover_base')||'0');
+let pendingBonus=parseFloat(localStorage.getItem('dkwin_pending_bonus')||'0');
+let totalBonusClaimed=parseFloat(localStorage.getItem('dkwin_total_bonus_claimed')||'0');
+function saveTurnoverData(){localStorage.setItem('dkwin_total_deposit',totalDepositAmount.toFixed(2));localStorage.setItem('dkwin_total_betted',totalBettedAmount.toFixed(2));localStorage.setItem('dkwin_bonus_turnover_base',bonusTurnoverBase.toFixed(2))}
+function getBonusTurnoverNeed(){return bonusTurnoverBase*BONUS_TURNOVER_MULTIPLIER}
+function getDepositTurnoverNeed(){return totalDepositAmount*DEPOSIT_TURNOVER_MULTIPLIER}
+function getTurnoverNeed(){return getBonusTurnoverNeed()+getDepositTurnoverNeed()}
+function getTurnoverProgress(){return totalBettedAmount}
+function isTurnoverComplete(){return totalBettedAmount>=getTurnoverNeed()}
+const VIP_LEVELS_DATA=[{level:1,expNeed:0,monthlyReward:0,safeIncome:"0.1%",rebate:"0.6%",levelUpReward:30},{level:2,expNeed:1e4,monthlyReward:60,safeIncome:"0.1%",rebate:"0.6%",levelUpReward:60},{level:3,expNeed:2e5,monthlyReward:120,safeIncome:"0.15%",rebate:"0.6%",levelUpReward:120},{level:4,expNeed:5e5,monthlyReward:300,safeIncome:"0.2%",rebate:"0.7%",levelUpReward:300},{level:5,expNeed:1e6,monthlyReward:800,safeIncome:"0.25%",rebate:"0.8%",levelUpReward:800}];
+let vipClaimedLevels=JSON.parse(localStorage.getItem('dkwin_vip_claimed')||'[]');
+function getCurrentVipLevel(){const currentExp=totalBettedAmount;let lvl=1;for(let i=VIP_LEVELS_DATA.length-1;i>=0;i--){if(currentExp>=VIP_LEVELS_DATA[i].expNeed){lvl=VIP_LEVELS_DATA[i].level;break}}return lvl}
+function updateVipBadge(){const lvl=getCurrentVipLevel();document.querySelectorAll('.vip-badge').forEach(b=>b.innerText='VIP'+lvl);if(document.getElementById('page-vip').classList.contains('active'))updateVipPage()}
+function updateVipPage(){const currentExp=totalBettedAmount;let currentLevel=1;for(let i=VIP_LEVELS_DATA.length-1;i>=0;i--){if(currentExp>=VIP_LEVELS_DATA[i].expNeed){currentLevel=VIP_LEVELS_DATA[i].level;break}}document.getElementById('vipPageLevel').innerText='VIP '+currentLevel;document.getElementById('vipPageTotalBetted').innerText='৳'+totalBettedAmount.toFixed(2);document.getElementById('vipPageExp').innerText=currentExp.toFixed(0)+' EXP';const container=document.getElementById('vipLevelsContainer');if(!container)return;container.innerHTML='';VIP_LEVELS_DATA.forEach(vip=>{const isAchieved=currentExp>=vip.expNeed;let progressPercent=0;if(isAchieved)progressPercent=100;else{const prevLevel=VIP_LEVELS_DATA.find(v=>v.level===vip.level-1);const prevExp=prevLevel?prevLevel.expNeed:0;const range=vip.expNeed-prevExp;const currentProgress=currentExp-prevExp;progressPercent=Math.min(100,(currentProgress/range)*100)}const card=document.createElement('div');card.className='vip-level-card '+(isAchieved?'':'locked');card.innerHTML=`<div class="vip-level-header"><h3>👑 VIP ${vip.level}</h3><span class="vip-status ${isAchieved?'achieved':'locked'}">${isAchieved?'✅ Achieved':'🔒 Locked'}</span></div><div class="vip-level-progress"><div class="bar" style="width: ${progressPercent}%"></div></div><div class="vip-level-details"><span>${isAchieved?'Level maintenance':'Upgrading requires'}</span><span>${currentExp.toFixed(0)} / ${vip.expNeed} EXP</span></div><div class="vip-benefits"><div class="vip-benefit-item"><span class="b-icon">🎁</span><div class="b-label">Level up</div><div class="b-value">৳${vip.levelUpReward}</div></div><div class="vip-benefit-item"><span class="b-icon">⭐</span><div class="b-label">Monthly</div><div class="b-value">৳${vip.monthlyReward}</div></div><div class="vip-benefit-item"><span class="b-icon">🔒</span><div class="b-label">Safe</div><div class="b-value">${vip.safeIncome}</div></div><div class="vip-benefit-item"><span class="b-icon">💰</span><div class="b-label">Rebate</div><div class="b-value">${vip.rebate}</div></div></div>`;container.appendChild(card)})}
+let depositHistory=JSON.parse(localStorage.getItem('dkwin_deposit_history')||'[]');
+let withdrawHistory=JSON.parse(localStorage.getItem('dkwin_withdraw_history')||'[]');
+function saveDepositHistory(){localStorage.setItem('dkwin_deposit_history',JSON.stringify(depositHistory))}
+function saveWithdrawHistory(){localStorage.setItem('dkwin_withdraw_history',JSON.stringify(withdrawHistory))}
+
+// 👇👇👇 এই ফাংশনটি আপডেট করা হয়েছে 👇👇👇
+function addDepositRecord(amount,method,trxId){
+    const now=new Date();
+    const timeStr=now.toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    depositHistory.unshift({id:'DP'+Date.now(),amount,method,trxId:trxId||'N/A',time:timeStr,status:'Pending'});
+    if(depositHistory.length>100)depositHistory.pop();
+    saveDepositHistory();
+    // totalDepositAmount+=amount; // 👈 টার্নওভার এখানে বাড়বে না, অ্যাডমিন অ্যাপ্রুভ করলে বাড়বে
+    saveTurnoverData();
+    firebaseSaveDeposit(amount,method,trxId)
+}
+// 👆👆👆 আপডেট শেষ 👆👆👆
+
+function addWithdrawRecord(amount,method,number){const now=new Date();const timeStr=now.toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});withdrawHistory.unshift({id:'WD'+Date.now(),amount,method,number,time:timeStr,status:'Pending'});if(withdrawHistory.length>100)withdrawHistory.pop();saveWithdrawHistory();firebaseSaveWithdraw(amount,method,number)}
+let myHistoryData=JSON.parse(localStorage.getItem('dkwin_my_history')||'[]');
+let myTotalBets=parseInt(localStorage.getItem('dkwin_my_total_bets')||'0');
+let myTotalWins=parseInt(localStorage.getItem('dkwin_my_total_wins')||'0');
+let myTotalLoss=parseInt(localStorage.getItem('dkwin_my_total_loss')||'0');
+function saveMyHistory(){localStorage.setItem('dkwin_my_history',JSON.stringify(myHistoryData));localStorage.setItem('dkwin_my_total_bets',myTotalBets.toString());localStorage.setItem('dkwin_my_total_wins',myTotalWins.toString());localStorage.setItem('dkwin_my_total_loss',myTotalLoss.toString())}
+function recordMyBet(bet,result,amount,winAmount,isWin,period){myTotalBets++;if(isWin)myTotalWins++;else myTotalLoss++;const betDisplay=typeof bet==='number'?'Number '+bet:bet;const now=new Date();const timeStr=now.toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});myHistoryData.unshift({period,bet:betDisplay,result,amount,win:isWin?winAmount:0,isWin,label:'WinGo',time:timeStr});if(myHistoryData.length>200)myHistoryData.pop();saveMyHistory();renderMyHistory();updateVipBadge()}
+function renderMyHistory(){const bEl=document.getElementById('my-total-bets');const wEl=document.getElementById('my-total-wins');const lEl=document.getElementById('my-total-loss');if(bEl)bEl.innerText=myTotalBets;if(wEl)wEl.innerText=myTotalWins;if(lEl)lEl.innerText=myTotalLoss;const c=document.getElementById('my-history-list');const empty=document.getElementById('my-history-empty');if(!c)return;if(myHistoryData.length===0){c.innerHTML='';if(empty)empty.style.display='block';return}if(empty)empty.style.display='none';c.innerHTML='';myHistoryData.forEach(item=>{const d=document.createElement('div');d.className='my-history-item';d.innerHTML='<div class="left"><h4>Bet: '+item.bet+'</h4><p>Period: '+item.period+' • Result: '+item.result+'</p></div><div class="right"><div class="amount" style="color:'+(item.isWin?'#2ed573':'#dc3545')+'">'+(item.isWin?'+':'-')+'৳'+(item.isWin?item.win.toFixed(2):item.amount.toFixed(2))+'</div><div class="status-tag '+(item.isWin?'status-win':'status-lose')+'">'+(item.isWin?'WIN':'LOSE')+'</div></div>';c.appendChild(d)})}
+const AVATAR_LIST=[{id:'cat',name:'Cat',url:'https://api.dicebear.com/7.x/adventurer/svg?seed=cat&backgroundColor=ffd5dc'},{id:'dog',name:'Dog',url:'https://api.dicebear.com/7.x/adventurer/svg?seed=dog&backgroundColor=ffdfbf'},{id:'bear',name:'Bear',url:'https://api.dicebear.com/7.x/adventurer/svg?seed=bear&backgroundColor=c0aede'},{id:'fox',name:'Fox',url:'https://api.dicebear.com/7.x/adventurer/svg?seed=fox&backgroundColor=ffdfbf'},{id:'panda',name:'Panda',url:'https://api.dicebear.com/7.x/adventurer/svg?seed=panda&backgroundColor=d1d4f9'},{id:'robot',name:'Robot',url:'https://api.dicebear.com/7.x/bottts/svg?seed=robot&backgroundColor=b6e3f4'},{id:'boy',name:'Boy',url:'https://api.dicebear.com/7.x/adventurer/svg?seed=boy&backgroundColor=b6e3f4'},{id:'girl',name:'Girl',url:'https://api.dicebear.com/7.x/adventurer/svg?seed=girl&backgroundColor=ffd5dc'},{id:'hero',name:'Hero',url:'https://api.dicebear.com/7.x/adventurer/svg?seed=hero&backgroundColor=c0aede'}];
+let selectedAvatarId=localStorage.getItem('dkwin_avatar_id')||'boy';
+let tempSelectedAvatar=selectedAvatarId;
+function getAvatarUrl(id){const f=AVATAR_LIST.find(a=>a.id===id);return f?f.url:AVATAR_LIST[6].url}
+function applySavedAvatar(){const img=document.getElementById('profileAvatarImg');if(img)img.src=getAvatarUrl(selectedAvatarId)}
+function openAvatarPicker(){if(!isOnline()){lockEverything();return}tempSelectedAvatar=selectedAvatarId;const grid=document.getElementById('avatarGrid');if(!grid)return;grid.innerHTML='';AVATAR_LIST.forEach(av=>{const d=document.createElement('div');d.className='avatar-opt'+(av.id===tempSelectedAvatar?' selected':'');d.innerHTML='<img src="'+av.url+'"><div class="av-name">'+av.name+'</div>';d.onclick=()=>{tempSelectedAvatar=av.id;document.querySelectorAll('.avatar-opt').forEach(x=>x.classList.remove('selected'));d.classList.add('selected');document.getElementById('avatarSaveBtn').disabled=false};grid.appendChild(d)});document.getElementById('avatarSaveBtn').disabled=(tempSelectedAvatar===selectedAvatarId);document.getElementById('avatarPickOverlay').style.display='flex'}
+function closeAvatarPicker(){document.getElementById('avatarPickOverlay').style.display='none'}
+function saveAvatar(){selectedAvatarId=tempSelectedAvatar;localStorage.setItem('dkwin_avatar_id',selectedAvatarId);applySavedAvatar();closeAvatarPicker();showToast('✅ Profile picture updated!')}
+function buildDepositAmountGrid(){const grid=document.getElementById('dpAmountGrid');if(!grid)return;grid.innerHTML='';DEP_AMOUNTS.forEach(a=>{const btn=document.createElement('button');btn.className='dp-amount-btn';btn.innerHTML='<span class="dp-cur">৳</span>'+a;btn.onclick=()=>selectDepAmount(a,btn);grid.appendChild(btn)})}
+function selectDepAmount(a,btn){document.querySelectorAll('.dp-amount-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');let v=a.replace('K','000');v=parseFloat(v);document.getElementById('depositInputAmount').value=v;selectedDepAmount=v;updateDepositSubmitBtn()}
+function clearDepositAmount(){document.getElementById('depositInputAmount').value='';selectedDepAmount=0;document.querySelectorAll('.dp-amount-btn').forEach(b=>b.classList.remove('selected'));updateDepositSubmitBtn()}
+function selectDepMethod(method,el){if(!isOnline()){lockEverything();return}selectedDepMethod=method;document.querySelectorAll('.dp-method-item').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');const lbl=document.getElementById('dpMethodLabel');if(lbl)lbl.innerText=(method==='Bkash')?'Bkash':method;showToast('✅ '+method)}
+function updateDepositBalance(){const el=document.getElementById('dpBalance');if(el)el.innerText='৳'+balance.toFixed(2)}
+function updateDepositSubmitBtn(){const amt=parseFloat(document.getElementById('depositInputAmount').value||'0');const btn=document.getElementById('dpSubmitBtn');if(btn)btn.classList.toggle('active',amt>=300)}
+function goToDepositConfirm(){if(!isOnline()){lockEverything();return}const amt=parseFloat(document.getElementById('depositInputAmount').value);if(!amt||amt<300){showToast('❌ Minimum ৳300');return}if(amt>5e4){showToast('❌ Maximum ৳50,000');return}selectedDepAmount=amt;const methodDisplay=selectedDepMethod==='Bkash'?'BKASH':selectedDepMethod.toUpperCase();document.getElementById('dpcAmount').innerText=amt.toFixed(0);document.getElementById('dpcAmount2').innerText=amt.toFixed(0);document.getElementById('dpcMethodTitle').innerText=methodDisplay+' Deposit';document.getElementById('dpcMethodName1').innerText=methodDisplay;document.getElementById('dpcMethodName2').innerText=methodDisplay;document.getElementById('dpcWalletNumber').innerText=DEPOSIT_NUMBERS[selectedDepMethod]||DEPOSIT_NUMBERS['Nagad'];const card=document.getElementById('dpcMethodCard');const logoBox=document.getElementById('dpcLogoBox');if(selectedDepMethod==='Nagad'){card.style.background='linear-gradient(135deg,#f7941d,#d97a0a)';logoBox.innerText='নগদ';logoBox.style.color='#d97a0a'}else if(selectedDepMethod==='Bkash'){card.style.background='linear-gradient(135deg,#d6249f,#c4127a)';logoBox.innerText='bKash';logoBox.style.color='#d6249f'}else{card.style.background='linear-gradient(135deg,#8e44ad,#6c2f8b)';logoBox.innerText='Rocket';logoBox.style.color='#8e44ad'}document.getElementById('depositTrxId').value='';document.getElementById('depositMainScreen').style.display='none';document.getElementById('depositConfirmScreen').style.display='block';const ac=document.querySelector('.app-container');if(ac)ac.scrollTop=0}
+function copyDepositNumber(){const num=document.getElementById('dpcWalletNumber').innerText;copyToClipboard(num,'📋 Copied: '+num)}
+
+// 👇👇👇 এই ফাংশনটি আপডেট করা হয়েছে 👇👇👇
+function confirmDepositFromPage(){
+    if(!isOnline()){lockEverything();return}
+    const trxId=document.getElementById('depositTrxId').value.trim();
+    const amount=selectedDepAmount||parseFloat(document.getElementById('depositInputAmount').value);
+    if(!amount||amount<=0){showToast("❌ Invalid amount");return}
+    if(amount<300){showToast("❌ Minimum ৳300");return}
+    if(!trxId){showToast("❌ Enter TrxID");return}
+    if(trxId.length<6){showToast("❌ Invalid TrxID");return}
+    
+    // ❌ balance+=amount; (এই লাইনটি মুছে ফেলা হয়েছে)
+    
+    addDepositRecord(amount,selectedDepMethod,trxId);
+    showToast('✅ ডিপোজিট রিকোয়েস্ট পাঠানো হয়েছে! অ্যাডমিন অ্যাপ্রুভ করলে ব্যালেন্স যোগ হবে।'); 
+    
+    document.getElementById('depositInputAmount').value='';
+    document.getElementById('depositTrxId').value='';
+    selectedDepAmount=0;
+    document.querySelectorAll('.dp-amount-btn').forEach(b=>b.classList.remove('selected'));
+    updateDepositSubmitBtn();
+    document.getElementById('depositConfirmScreen').style.display='none';
+    document.getElementById('depositMainScreen').style.display='block';
+    setTimeout(()=>openPage('page-deposit-history'),1800)
+}
+// 👆👆👆 আপডেট শেষ 👆👆👆
+
+function switchToLogin(){document.getElementById('registerForm').classList.add('hidden');document.getElementById('loginForm').classList.remove('hidden')}
+function switchToRegister(){document.getElementById('loginForm').classList.add('hidden');document.getElementById('registerForm').classList.remove('hidden')}
+async function handleRegister(){if(!isOnline()){lockEverything();return}const phone=document.getElementById('regPhone').value.trim();const countryCode=document.getElementById('countryCode').value;const password=document.getElementById('regPassword').value;const confirmPassword=document.getElementById('regConfirmPassword').value;const isAgreed=document.getElementById('agreeTerms').checked;if(!phone){alert("❌ Enter phone number");return}if(phone.startsWith('0')){alert("❌ Remove leading 0");return}if(phone.length<10){alert("❌ Invalid number");return}if(!password){alert("❌ Enter password");return}if(password.length<8){alert("❌ Password must be at least 8 characters");return}if(password!==confirmPassword){alert("❌ Passwords do not match");return}if(!isAgreed){alert("❌ Please accept privacy agreement");return}const fullPhone=countryCode+phone;const btn=document.querySelector('#registerForm .btn-auth-submit');if(db){try{if(btn){btn.innerText='⏳ Checking...';btn.disabled=true}const snapshot=await db.ref('users').orderByChild('phone').equalTo(fullPhone).once('value');if(btn){btn.innerText='Register';btn.disabled=false}if(snapshot.exists()){alert("❌ This number is already registered!");return}}catch(err){console.error('Phone check error:',err);if(btn){btn.innerText='Register';btn.disabled=false}alert("⚠️ Could not check number. Please check internet.");return}}let newUID=generateUniqueUID();currentUID=newUID;localStorage.setItem('dkwin_phone',fullPhone);localStorage.setItem('dkwin_user_password',password);if(!hasReceivedBonus){balance+=REGISTRATION_BONUS;hasReceivedBonus=true;bonusTurnoverBase=REGISTRATION_BONUS;saveTurnoverData()}await firebaseSaveUser(currentUID,fullPhone,password);saveSession();document.getElementById('auth-screen').style.display='none';document.getElementById('main-app-content').style.display='block';updateUIDDisplay();updateLoginTime();initApp()}
+async function handleLogin(){if(!isOnline()){lockEverything();return}const phone=document.getElementById('loginPhone').value.trim();const countryCode=document.getElementById('loginCountryCode').value;const password=document.getElementById('loginPassword').value;if(!phone){alert("⚠️ Enter phone number");return}if(phone.startsWith('0')){alert("❌ Remove leading 0");return}if(!password){alert("⚠️ Enter password");return}const fullPhone=countryCode+phone;const btn=document.querySelector('#loginForm .btn-auth-submit');if(db){try{if(btn){btn.innerText='⏳ Logging in...';btn.disabled=true}const snapshot=await db.ref('users').orderByChild('phone').equalTo(fullPhone).once('value');if(btn){btn.innerText='Login';btn.disabled=false}if(!snapshot.exists()){alert("❌ No account with this number!");return}let userData=null,userKey=null;snapshot.forEach(child=>{if(!userData){userData=child.val();userKey=child.key}});if(!userData){alert("❌ User data not found");return}if(userData.password&&userData.password!==password){alert("❌ Wrong password!");return}if(userData.banned===true){alert("🚫 Account banned!");return}
+                
+                // 🔒 LOCK CHECK ON LOGIN
+                if(userData.isLocked===true){
+                    document.getElementById('lockGuard').style.display='flex';
+                    try { document.body.style.overflow = 'hidden'; } catch(e){}
+                    return;
+                }
+
+                currentUID=userKey;balance=parseFloat(userData.balance)||0;hasReceivedBonus=true;if(userData.totalBetted!==undefined)totalBettedAmount=parseFloat(userData.totalBetted)||0;if(userData.totalWins!==undefined)myTotalWins=parseInt(userData.totalWins)||0;if(userData.totalLoss!==undefined)myTotalLoss=parseInt(userData.totalLoss)||0;localStorage.setItem('dkwin_user_password',password);localStorage.setItem('dkwin_phone',fullPhone);saveSession();saveTurnoverData();saveMyHistory();firebaseUpdateUser();document.getElementById('auth-screen').style.display='none';document.getElementById('main-app-content').style.display='block';updateUIDDisplay();updateLoginTime();initApp();showToast("✅ Login successful! UID: "+currentUID)}catch(err){console.error('Login error:',err);if(btn){btn.innerText='Login';btn.disabled=false}alert("⚠️ Could not login");return}}}
+
+function initApp(){
+    updateBalanceDisplay();
+    updateUIDDisplay();
+    updateDepositBalance();
+    updateDepositSubmitBtn();
+    renderMyHistory();
+    applySavedAvatar();
+    updateVipBadge();
+    startAdminControlListener();
+    startLockSystemListener();
+
+    if(db && currentUID){
+        db.ref('users/'+currentUID).on('value', snapshot => {
+            const userData = snapshot.val();
+            if(userData && userData.balance !== undefined){
+                const newBalance = parseFloat(userData.balance) || 0;
+                if(Math.abs(newBalance - balance) > 0.01){
+                    balance = newBalance;
+                    updateBalanceDisplay();
+                    updateDepositBalance();
+                    updateWithdrawPageBalance();
+                    saveSession();
+                }
+            }
+        });
+
+        db.ref('notifications/'+currentUID).limitToLast(50).on('child_added', snap => {
+            const notif = snap.val();
+            if(notif && notif.timestamp && Date.now() - notif.timestamp < 30000){
+                showToast('🔔 ' + notif.title + ': ' + notif.message);
+                updateNotifBadge();
+            }
+        });
+    }
+    
+    timeLeft = getTimeLeftInCurrentPeriod(activeGameTime);
+    const initialPeriod = getBangladeshPeriodNumber(activeGameTime);
+    activePeriods[activeGameTime] = initialPeriod;
+    if(periodElement) periodElement.innerText = initialPeriod;
+    updateTimerDisplay();
+    if(!gameLoopStarted){
+        startGameLoop();
+        gameLoopStarted = true;
+    }
+}
+let selectedWdMethod='Nagad';
+let withdrawNumbers=JSON.parse(localStorage.getItem('dkwin_withdraw_numbers')||'[]');
+function updateWithdrawPageBalance(){const wdBal=document.getElementById('wdBalanceDisplay');const wdWithdrawable=document.getElementById('wdWithdrawable');const wdTurnoverNeed=document.getElementById('wdTurnoverNeed');const wdProgressText=document.getElementById('wdTurnoverProgressText');const wdBar=document.getElementById('wdTurnoverBar');const wdBtn=document.getElementById('wdWithdrawBtn');const need=getTurnoverNeed();const progress=getTurnoverProgress();const remaining=Math.max(0,need-progress);if(wdBal)wdBal.innerText='৳'+balance.toFixed(2);const withdrawable=isTurnoverComplete()?balance:0;if(wdWithdrawable)wdWithdrawable.innerText='৳'+withdrawable.toFixed(2);if(wdTurnoverNeed)wdTurnoverNeed.innerText='৳'+remaining.toFixed(2);if(wdProgressText)wdProgressText.innerText='৳'+progress.toFixed(2)+' / ৳'+need.toFixed(2);if(wdBar){const pct=need>0?Math.min(100,(progress/need)*100):100;wdBar.style.width=pct+'%'}if(wdBtn){if(!isTurnoverComplete()){wdBtn.disabled=true;wdBtn.innerText='🔒 Need ৳'+remaining.toFixed(2)+' more'}else{wdBtn.disabled=false;wdBtn.innerText='Withdraw'}}updateSelectedNumberDisplay()}
+function setMaxWithdraw(){const w=isTurnoverComplete()?balance:0;if(w>0){document.getElementById('withdrawInputAmount').value=w.toFixed(2);updateReceiveAmount()}}
+function updateReceiveAmount(){const amt=parseFloat(document.getElementById('withdrawInputAmount').value||'0');const el=document.getElementById('wdReceiveAmount');if(el)el.innerText='৳'+amt.toFixed(2)}
+function openWdReqPopup(){document.getElementById('wdReqOverlay').style.display='flex'}
+function closeWdReqPopup(){document.getElementById('wdReqOverlay').style.display='none'}
+function confirmWithdrawFromPage(){if(!isOnline()){lockEverything();return}const method=selectedWdMethod;const number=document.getElementById('withdrawNumber').value.trim();const amount=parseFloat(document.getElementById('withdrawInputAmount').value);if(!isTurnoverComplete()){const r=getTurnoverNeed()-getTurnoverProgress();showToast('❌ Need ৳'+r.toFixed(2)+' more bet!');return}const allowed=getAllowedWithdrawNumbers();if(allowed.length===0){showToast("❌ Set withdrawal number");openNumberPickPopup();return}if(!number||!allowed.includes(number)){showToast("❌ Select number");openNumberPickPopup();return}if(!amount||amount<=0){showToast("❌ Invalid amount");return}if(amount<MIN_WITHDRAW){showToast('❌ Minimum ৳'+MIN_WITHDRAW);return}if(amount>balance){showToast("❌ Insufficient balance!");return}balance-=amount;updateBalanceDisplay();saveSession();addWithdrawRecord(amount,method,number);firebaseUpdateUser();openWdReqPopup();document.getElementById('withdrawInputAmount').value='';updateWithdrawPageBalance();setTimeout(()=>openPage('page-withdraw-history'),2200)}
+function getAllowedWithdrawNumbers(){return withdrawNumbers}
+function saveWithdrawNumbersToStorage(){localStorage.setItem('dkwin_withdraw_numbers',JSON.stringify(withdrawNumbers))}
+function selectWdMethodCard(method,el){if(!isOnline()){lockEverything();return}selectedWdMethod=method;document.querySelectorAll('.wd-method-card').forEach(c=>c.classList.remove('active'));el.classList.add('active');document.getElementById('wdMethodName').innerText=method.toUpperCase();const iconEl=document.getElementById('wdSnIcon');if(method==='Nagad')iconEl.innerText='🟠';else if(method==='Bkash')iconEl.innerText='🟣';updateSelectedNumberDisplay();showToast('✅ Method: '+method)}
+function openNumberPickPopup(){if(!isOnline()){lockEverything();return}renderSavedNumbers();updateNumberInputState();document.getElementById('numberPickOverlay').style.display='flex';document.getElementById('newNumberInput').value='';document.getElementById('npHint').innerText='Type 11 digits to auto-add';document.getElementById('npHint').className='input-hint';setTimeout(()=>document.getElementById('newNumberInput').focus(),200)}
+function closeNumberPickPopup(){document.getElementById('numberPickOverlay').style.display='none'}
+function updateNumberInputState(){const input=document.getElementById('newNumberInput');const saveBtn=document.getElementById('npSaveBtn');const hint=document.getElementById('npHint');const count=document.getElementById('npCount');if(count)count.innerText=withdrawNumbers.length;if(withdrawNumbers.length>=5){input.disabled=true;input.placeholder='5 full';hint.innerText='✅ Maximum 5';hint.className='input-hint success'}else{input.disabled=false;input.placeholder='01XXXXXXXXX'}if(saveBtn)saveBtn.disabled=withdrawNumbers.length===0}
+function renderSavedNumbers(){const container=document.getElementById('savedNumbersList');container.innerHTML='';if(withdrawNumbers.length===0){container.innerHTML='<span class="empty-msg">No numbers yet</span>';updateNumberInputState();return}withdrawNumbers.forEach((num,idx)=>{const card=document.createElement('div');card.className='num-card';card.innerHTML='<div class="card-info" onclick="selectThisNumber(\''+num+'\')"><div class="card-index">'+(idx+1)+'</div><div class="card-number">'+num+'</div></div><button class="card-remove" onclick="event.stopPropagation(); removeWithdrawNumber('+idx+')">✕</button>';container.appendChild(card)});updateNumberInputState()}
+function selectThisNumber(num){document.getElementById('withdrawNumber').value=num;updateSelectedNumberDisplay();closeNumberPickPopup();showToast('✅ Selected: '+num)}
+function handleNumberInput(){const input=document.getElementById('newNumberInput');const hint=document.getElementById('npHint');let num=input.value.replace(/\D/g,'');input.value=num;if(num.length===11){if(!/^01\d{9}$/.test(num)){hint.innerText='❌ Must start with 01';hint.className='input-hint error';return}if(withdrawNumbers.includes(num)){hint.innerText='❌ Already added';hint.className='input-hint error';input.value='';return}if(withdrawNumbers.length>=5){hint.innerText='❌ Max 5 numbers';hint.className='input-hint error';input.value='';return}withdrawNumbers.push(num);saveWithdrawNumbersToStorage();renderSavedNumbers();input.value='';hint.innerText='✅ Added';hint.className='input-hint success'}else{if(num.length>0&&num.length<11){hint.innerText=num.length+'/11';hint.className='input-hint'}else{hint.innerText='Type 11 digits to auto-add';hint.className='input-hint'}}}
+function removeWithdrawNumber(idx){withdrawNumbers.splice(idx,1);saveWithdrawNumbersToStorage();renderSavedNumbers();showToast('🗑️ Removed')}
+function saveWithdrawNumbers(){if(withdrawNumbers.length===0){showToast("❌ Add a number first");return}saveWithdrawNumbersToStorage();closeNumberPickPopup();showToast('✅ '+withdrawNumbers.length+' saved');if(withdrawNumbers.length>0){document.getElementById('withdrawNumber').value=withdrawNumbers[0];updateSelectedNumberDisplay()}updateWithdrawPageBalance()}
+function maskNumber(num){if(!num||num.length<11)return'Set number';return num.slice(0,3)+'****'+num.slice(-3)}
+function updateSelectedNumberDisplay(){const el=document.getElementById('wdSelectedNumber');const num=document.getElementById('withdrawNumber').value.trim();if(el){if(num)el.innerText=maskNumber(num);else if(withdrawNumbers.length>0)el.innerText=withdrawNumbers.length+' set';else el.innerText='Set number'}}
+let activeGameTime=30;
+let activeGameLabel="WinGo 30sec";
+let timeLeft=30;
+function getBDTime(){const now=new Date();const utc=now.getTime()+(now.getTimezoneOffset()*6e4);const bd=new Date(utc+(6*36e5));return bd}
+function getBangladeshDateKey(){const bd=getBDTime();return bd.getFullYear()+String(bd.getMonth()+1).padStart(2,'0')+String(bd.getDate()).padStart(2,'0')}
+function getBangladeshPeriodNumber(gameTimeSeconds){const bd=getBDTime();const dateKey=getBangladeshDateKey();const totalSecondsToday=bd.getHours()*3600+bd.getMinutes()*60+bd.getSeconds();const slot=Math.floor(totalSecondsToday/gameTimeSeconds);return dateKey+String(slot).padStart(4,'0')}
+function getTimeLeftInCurrentPeriod(gameTimeSeconds){const bd=getBDTime();const totalSecondsToday=bd.getHours()*3600+bd.getMinutes()*60+bd.getSeconds();return gameTimeSeconds-(totalSecondsToday%gameTimeSeconds)}
+let activePeriods={};
+[30,60,180,300].forEach(sec=>{activePeriods[sec]=getBangladeshPeriodNumber(sec)});
+let gameInterval=null,popupTimer=null,losePopupTimer=null;
+let userBet=null,lastBetAmount=0,lastBetType='';
+const timerM1=document.getElementById('timer-m1');
+const timerM2=document.getElementById('timer-m2');
+const timerS1=document.getElementById('timer-s1');
+const timerS2=document.getElementById('timer-s2');
+const periodElement=document.getElementById('period-number');
+function formatTime(s){const m=Math.floor(s/60),sec=s%60;return{m1:m<10?'0':m.toString()[0],m2:m<10?m.toString():m.toString()[1],s1:sec<10?'0':sec.toString()[0],s2:sec<10?sec.toString():sec.toString()[1]}}
+function updateTimerDisplay(){if(!timerS1)return;const t=formatTime(timeLeft);if(activeGameTime>=60){timerM1.style.display='flex';timerM2.style.display='flex';const colon=document.querySelector('.timer-box-new.colon');if(colon)colon.style.display='flex';timerM1.innerText=t.m1;timerM2.innerText=t.m2}else{timerM1.style.display='none';timerM2.style.display='none';const colon=document.querySelector('.timer-box-new.colon');if(colon)colon.style.display='none'}timerS1.innerText=t.s1;timerS2.innerText=t.s2;const currentP=getBangladeshPeriodNumber(activeGameTime);if(periodElement&&periodElement.innerText!==currentP){periodElement.innerText=currentP}updateBettingLock()}
+function updateBettingLock(){const overlay=document.getElementById('betLockOverlay');const btns=document.querySelectorAll('.color-btn, .num-circle, .bs-btn, .multi-btn');const shouldLock=timeLeft<=5;if(shouldLock){if(overlay)overlay.classList.add('show');btns.forEach(b=>b.classList.add('betting-disabled'))}else{if(overlay)overlay.classList.remove('show');btns.forEach(b=>b.classList.remove('betting-disabled'))}}
+function switchTab(el,seconds,label){if(!isOnline()){lockEverything();return}const topTabs=document.querySelectorAll('.page#page-game > .wingo-tabs-container .wingo-tab-btn');topTabs.forEach(t=>t.classList.remove('active'));el.classList.add('active');activeGameTime=seconds;activeGameLabel=label;activePeriods[seconds]=getBangladeshPeriodNumber(seconds);timeLeft=getTimeLeftInCurrentPeriod(seconds);periodElement.innerText=activePeriods[seconds];document.getElementById('active-game-label').innerText=label;document.getElementById('sheetPeriodTitle').innerText=label;updateTimerDisplay();updateBettingLock();showToast('⏱️ '+label)}
+function startGameLoop(){if(gameInterval)clearInterval(gameInterval);gameInterval=setInterval(()=>{if(navigator.onLine===false){clearInterval(gameInterval);gameInterval=null;gameLoopStarted=false;lockEverything();return}timeLeft--;if(timeLeft<0){timeLeft=activeGameTime;const now=getBDTime();const dateKey=getBangladeshDateKey();const totalSecondsToday=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();const endedSlot=Math.floor((totalSecondsToday-1)/activeGameTime);const endedPeriod=dateKey+String(endedSlot).padStart(4,'0');const nextSlot=Math.floor(totalSecondsToday/activeGameTime);const nextPeriod=dateKey+String(nextSlot).padStart(4,'0');activePeriods[activeGameTime]=nextPeriod;periodElement.innerText=nextPeriod;let randomNum;if(myAdminControl&&myAdminControl.active===true){if(myAdminControl.type==='Number'){randomNum=parseInt(myAdminControl.number)}else if(myAdminControl.type==='Big'){randomNum=[5,6,7,8,9][Math.floor(Math.random()*5)]}else if(myAdminControl.type==='Small'){randomNum=[0,1,2,3,4][Math.floor(Math.random()*5)]}else if(myAdminControl.type==='Lose'){randomNum=getOppositeResult(userBet)}else{randomNum=Math.floor(Math.random()*10)}if(db&&currentUID){db.ref('users/'+currentUID+'/adminControl').update({active:false,consumed:true,consumedAt:Date.now()}).catch(()=>{})}myAdminControl=null}else if(userBet!==null){randomNum=getWinningResult(userBet)}else{randomNum=Math.floor(Math.random()*10)}const resultType=randomNum>=5?'Big':'Small';let resultColor;if(randomNum===0)resultColor='Red Violet';else if(randomNum===5)resultColor='Green Violet';else if([1,3,7,9].includes(randomNum))resultColor='Green';else resultColor='Red';if(userBet!==null){const betAmount=lastBetAmount;let isWin=false;let winAmount=0;if(userBet==='Big'&&resultType==='Big')isWin=true;else if(userBet==='Small'&&resultType==='Small')isWin=true;else if(userBet==='Green'&&resultColor.includes('Green'))isWin=true;else if(userBet==='Red'&&resultColor.includes('Red'))isWin=true;else if(userBet==='Violet'&&resultColor.includes('Violet'))isWin=true;else if(typeof userBet==='number'&&userBet===randomNum)isWin=true;if(isWin){if(typeof userBet==='number')winAmount=betAmount*10;else winAmount=betAmount*2;const finalAmount=winAmount-(winAmount*VAT_RATE);balance+=finalAmount;updateBalanceDisplay();saveSession();firebaseUpdateUser();showWinPopup(resultColor,randomNum,resultType,finalAmount,endedPeriod);recordMyBet(userBet,resultType,betAmount,finalAmount,true,endedPeriod)}else{showLosePopup(resultColor,randomNum,resultType,betAmount,endedPeriod);recordMyBet(userBet,resultType,betAmount,0,false,endedPeriod)}if(db&&currentUID){db.ref('users/'+currentUID+'/currentBet').remove().catch(()=>{})}userBet=null}let colors=[];if(randomNum===0)colors=['violet','red'];else if(randomNum===5)colors=['violet','green'];else if([1,3,7,9].includes(randomNum))colors=['green'];else colors=['red'];historyData.unshift({period:endedPeriod,number:randomNum,bigSmall:resultType,colors});if(historyData.length>30)historyData.pop();renderTable();renderChartData();updateWingoBallsRow()}updateTimerDisplay()},1e3)}
+function getWinningResult(bet){if(bet==='Big')return[5,6,7,8,9][Math.floor(Math.random()*5)];if(bet==='Small')return[0,1,2,3,4][Math.floor(Math.random()*5)];if(bet==='Green')return[1,3,7,9][Math.floor(Math.random()*4)];if(bet==='Red')return[2,4,6,8][Math.floor(Math.random()*4)];if(bet==='Violet')return Math.random()<0.5?0:5;if(typeof bet==='number')return bet;return Math.floor(Math.random()*10)}
+function getOppositeResult(bet){if(bet==='Big')return[0,1,2,3,4][Math.floor(Math.random()*5)];if(bet==='Small')return[5,6,7,8,9][Math.floor(Math.random()*5)];if(bet==='Green')return[2,4,6,8][Math.floor(Math.random()*4)];if(bet==='Red')return[1,3,7,9][Math.floor(Math.random()*4)];if(bet==='Violet'){const n=[1,2,3,4,6,7,8,9];return n[Math.floor(Math.random()*n.length)]}if(typeof bet==='number'){const others=[];for(let i=0;i<=9;i++)if(i!==bet)others.push(i);return others[Math.floor(Math.random()*others.length)]}return Math.floor(Math.random()*10)}
+let currentBetType='',currentNumber=null;
+let selectedBalance=1,quantity=1,selectedMultiplier=1;
+function openBetSheet(type,num=null){if(!isOnline()){lockEverything();return}if(timeLeft<=5){showToast("🔒 Betting closed!");return}currentBetType=type;currentNumber=num;document.getElementById('selectedBetText').innerText=type==='Number'?'Number '+num:'Select '+type;document.getElementById('sheetPeriodTitle').innerText=activeGameLabel;selectedBalance=1;quantity=1;selectedMultiplier=1;document.getElementById('quantityInput').value=1;document.querySelectorAll('.balance-opt').forEach((b,i)=>b.classList.toggle('active',i===0));document.querySelectorAll('.mult-opt').forEach((b,i)=>b.classList.toggle('active',i===0));updateTotalAmount();document.getElementById('betSheetOverlay').style.display='flex'}
+function closeBetSheet(){document.getElementById('betSheetOverlay').style.display='none'}
+function selectBalance(a,el){selectedBalance=a;document.querySelectorAll('.balance-opt').forEach(b=>b.classList.remove('active'));el.classList.add('active');updateTotalAmount()}
+function changeQuantity(c){let n=quantity+c;if(n<1)n=1;if(n>1e5)n=1e5;quantity=n;document.getElementById('quantityInput').value=n;updateTotalAmount()}
+function selectMultiplier(m,el){selectedMultiplier=m;document.querySelectorAll('.mult-opt').forEach(b=>b.classList.remove('active'));el.classList.add('active');updateTotalAmount()}
+function updateTotalAmount(){const total=selectedBalance*quantity*selectedMultiplier;document.getElementById('confirmBetBtn').innerText='Total ৳'+total.toFixed(2);document.getElementById('confirmBetBtn').style.background=currentBetType==='Big'?'#ffa502':(currentBetType==='Small'?'#70a1ff':'#F5C518')}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='quantityInput'){let v=parseInt(e.target.value);if(isNaN(v)||v<1)v=1;if(v>1e5)v=1e5;quantity=v;updateTotalAmount()}});
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='withdrawInputAmount')updateReceiveAmount()});
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='depositInputAmount'){updateDepositSubmitBtn();document.querySelectorAll('.dp-amount-btn').forEach(b=>b.classList.remove('selected'));selectedDepAmount=parseFloat(e.target.value)||0}});
+async function confirmBet(){if(!isOnline()){lockEverything();return}if(timeLeft<=5){showToast("🔒 Betting closed!");closeBetSheet();return}if(!document.getElementById('betAgreeCheckbox').checked){showToast("⚠️ Please agree");return}const total=selectedBalance*quantity*selectedMultiplier;if(total<=0){showToast("❌ Invalid amount");return}if(balance<total){showToast('⚠️ Insufficient balance! ৳'+total);return}const newBalance=balance-total;balance=newBalance;updateBalanceDisplay();saveSession();totalBettedAmount+=total;saveTurnoverData();updateVipBadge();userBet=currentBetType==='Number'?currentNumber:currentBetType;lastBetAmount=total;lastBetType=currentBetType;if(db&&currentUID){try{await db.ref('users/'+currentUID).update({balance:newBalance,totalBetted:totalBettedAmount,lastSeen:Date.now(),online:true});await db.ref('users/'+currentUID+'/currentBet').set({bet:userBet,betDisplay:currentBetType==='Number'?'Number '+currentNumber:currentBetType,amount:total,period:activePeriods[activeGameTime],gameTime:activeGameTime,gameLabel:activeGameLabel,timestamp:Date.now()})}catch(err){console.error('Bet save error:',err);balance+=total;totalBettedAmount-=total;saveTurnoverData();updateBalanceDisplay();saveSession();showToast('❌ বেট সেভ হয়নি, আবার চেষ্টা করুন');return}}showToast('✅ Bet ৳'+total+' on '+userBet);closeBetSheet()}
+function showWinPopup(color,number,type,finalAmount,period){document.getElementById('popupColor').innerText=color;document.getElementById('popupNumber').innerText=number;document.getElementById('popupType').innerText=type;document.getElementById('popupFinalAmount').innerText='৳'+finalAmount.toFixed(2);document.getElementById('popupPeriod').innerText=period;document.getElementById('popupGameLabel').innerText='Period: '+activeGameLabel;const o=document.getElementById('winPopupOverlay');o.style.display='flex';if(popupTimer)clearTimeout(popupTimer);popupTimer=setTimeout(()=>{o.style.display='none'},3e3)}
+function showLosePopup(color,number,type,amount,period){document.getElementById('losePopupColor').innerText=color;document.getElementById('losePopupNumber').innerText=number;document.getElementById('losePopupType').innerText=type;document.getElementById('losePopupAmount').innerText='৳'+amount.toFixed(2);document.getElementById('losePopupPeriod').innerText=period;document.getElementById('losePopupGameLabel').innerText='Period: '+activeGameLabel;const o=document.getElementById('losePopupOverlay');o.style.display='flex';if(losePopupTimer)clearTimeout(losePopupTimer);losePopupTimer=setTimeout(()=>{o.style.display='none'},3e3)}
+let historyData=[];
+(function initHistory(){let startPeriod=BigInt(getBangladeshPeriodNumber(30))-30n;for(let i=0;i<30;i++){const num=Math.floor(Math.random()*10);let colors=[];if(num===0)colors=['violet','red'];else if(num===5)colors=['violet','green'];else if([1,3,7,9].includes(num))colors=['green'];else colors=['red'];historyData.push({period:(startPeriod+BigInt(i)).toString(),number:num,bigSmall:num>=5?'Big':'Small',colors})}historyData.reverse()})();
+let gameHistoryExpanded=false;
+function renderTable(){const rows=document.getElementById('game-history-rows');if(!rows)return;rows.innerHTML='';const table=rows.parentElement;if(!gameHistoryExpanded)table.classList.add('gh-collapsed');else table.classList.remove('gh-collapsed');historyData.forEach(row=>{let nc='gh-num-red';if(row.number===0||row.number===5)nc='gh-num-violet';else if([1,3,7,9].includes(row.number))nc='gh-num-green';let dots='';row.colors.forEach(c=>{const dc=c==='green'?'gh-dot-green':(c==='red'?'gh-dot-red':'gh-dot-violet');dots+='<span class="gh-dot '+dc+'"></span>'});const tr=document.createElement('div');tr.className='game-history-table-row';tr.innerHTML='<div class="gh-period">'+row.period+'</div><div class="gh-number '+nc+'">'+row.number+'</div><div class="gh-bigsmall">'+row.bigSmall+'</div><div class="gh-color-dots">'+dots+'</div>';rows.appendChild(tr)});const btn=document.getElementById('ghSeeMoreBtn');if(btn){const hiddenCount=Math.max(0,historyData.length-10);if(hiddenCount===0)btn.style.display='none';else{btn.style.display='block';btn.innerText=gameHistoryExpanded?'🔽 Show less':'👁️ See more (+'+hiddenCount+')'}}}
+function toggleGameHistory(){gameHistoryExpanded=!gameHistoryExpanded;renderTable()}
+function renderChartData(){const c=document.getElementById('chart-data-rows');if(!c)return;c.innerHTML='';historyData.slice(0,10).forEach(row=>{const num=row.number;let html='';for(let n=0;n<=9;n++){let cls='num-dot';if(n===num){if(num===0||num===5)cls+=' hit-violet';else if([1,3,7,9].includes(num))cls+=' hit-green';else cls+=' hit-red'}html+='<span class="'+cls+'">'+n+'</span>'}const bc=row.bigSmall==='Big'?'big':'small';const bl=row.bigSmall==='Big'?'B':'S';const d=document.createElement('div');d.className='chart-data-row';d.innerHTML='<div class="period-text">'+row.period+'</div><div class="nums-container">'+html+'</div><div class="chart-badge '+bc+'">'+bl+'</div>';c.appendChild(d)});const cr=document.getElementById('chart-numbers-row');if(cr){let h='<div class="chart-numbers-row">';for(let i=0;i<=9;i++)h+='<span class="chart-num">'+i+'</span>';h+='</div>';cr.innerHTML=h}}
+function switchWingoTab(tabId,el){if(!isOnline()){lockEverything();return}document.querySelectorAll('.wingo-content').forEach(x=>x.classList.remove('active'));const bottomTabs=el.parentElement.querySelectorAll('.wingo-tab-btn');bottomTabs.forEach(t=>t.classList.remove('active'));document.getElementById(tabId).classList.add('active');el.classList.add('active');if(tabId==='wingo-chart')renderChartData();if(tabId==='wingo-my-history')renderMyHistory()}
+function updateWingoBallsRow(){const row=document.getElementById('wingo-balls-row');if(!row)return;row.innerHTML='';const last5=historyData.slice(0,5);last5.forEach(item=>{const ball=document.createElement('div');let colorClass='mixed';if(item.number===0||item.number===5){colorClass='mixed'}else if([1,3,7,9].includes(item.number)){colorClass='green'}else{colorClass='red'}ball.className='ball '+colorClass;ball.innerText=item.number;row.appendChild(ball)})}
+const numberGrid=document.getElementById('number-grid');
+if(numberGrid){for(let i=0;i<=9;i++){const d=document.createElement('div');d.className='num-circle num-'+i;d.innerText=i;d.onclick=()=>openBetSheet('Number',i);numberGrid.appendChild(d)}}
+const CS_DATA={deposit:{icon:'💰',name:'Deposit',color:'deposit',questions:[{q:'How to deposit?',a:'<strong>Steps:</strong><ul><li>Send Money to Nagad/bKash/Rocket</li><li>Nagad: <b>01328949109</b></li><li>bKash: <b>01774093202</b></li><li>Rocket: <b>01328949109</b></li><li>Copy TrxID and submit on Deposit page</li></ul>✅ Added in 1-5 minutes.'},{q:'What is the minimum amount?',a:'<span class="highlight">৳300</span>.'}]},withdraw:{icon:'💳',name:'Withdraw',color:'withdraw',questions:[{q:'What are the requirements?',a:'<ul><li>Registration bonus: <span class="highlight">10×</span> turnover</li><li>Deposit: <span class="highlight">3×</span> turnover</li><li>Minimum: <b>৳300</b></li></ul>'},{q:'How long does it take?',a:'<strong>Within 2 hours</strong>.'}]},bonus:{icon:'🎁',name:'Bonus',color:'bonus',questions:[{q:'What is the registration bonus?',a:'<span class="highlight">৳105</span> with 10× turnover.'}]},account:{icon:'👤',name:'Account',color:'account',questions:[{q:'Where is my UID?',a:'On the Account page below your name: <strong>UID</strong>.'}]},game:{icon:'🎮',name:'Game',color:'game',questions:[{q:'How does WinGo work?',a:'<ul><li>Green: 1,3,7,9</li><li>Red: 2,4,6,8</li><li>Violet: 0,5</li><li>Big: 5-9</li><li>Small: 0-4</li></ul>Number pays <b>10×</b>, Color pays <b>2×</b>.'}]},contact:{icon:'📞',name:'Contact',color:'contact',questions:[{q:'How to contact support?',a:'<strong>Telegram</strong> only - <span class="highlight">@agent5428756</span>'}]}};
+function renderCsTopics(){const grid=document.getElementById('csTopicsGrid');if(!grid)return;grid.innerHTML='';Object.keys(CS_DATA).forEach(key=>{const t=CS_DATA[key];const card=document.createElement('div');card.className='cs-topic-card';card.innerHTML='<div class="topic-icon '+t.color+'">'+t.icon+'</div><div class="topic-name">'+t.name+'</div><div class="topic-count">'+t.questions.length+'</div>';card.onclick=()=>selectCsTopic(key,card);grid.appendChild(card)})}
+function selectCsTopic(key,el){document.querySelectorAll('.cs-topic-card').forEach(c=>c.classList.remove('active'));if(el)el.classList.add('active');const topic=CS_DATA[key];if(!topic)return;document.getElementById('csSectionTitle').innerText=topic.icon+' '+topic.name;renderCsQuestions(topic.questions);document.getElementById('csQuestionsSection').classList.add('active');document.getElementById('csNoResult').style.display='none'}
+function renderCsQuestions(questions){const list=document.getElementById('csQuestionsList');if(!list)return;list.innerHTML='';if(!questions||questions.length===0){list.innerHTML='<div style="text-align:center;padding:20px;color:#999;font-size:13px;">No questions</div>';return}questions.forEach(item=>{const div=document.createElement('div');div.className='cs-q-item';div.innerHTML='<div class="cs-q-header" onclick="toggleCsQuestion(this)"><div class="q-text">❓ '+item.q+'</div><div class="q-arrow">▼</div></div><div class="cs-q-answer"><div class="answer-inner">'+item.a+'<div class="ans-actions"><button class="ans-btn-helpful" onclick="event.stopPropagation();csMarkHelpful(this)">👍 Helpful</button><button class="ans-btn-agent" onclick="event.stopPropagation();openTgPopup()">💬 Agent</button></div></div></div>';list.appendChild(div)})}
+function toggleCsQuestion(headerEl){const item=headerEl.parentElement;const wasOpen=item.classList.contains('open');item.parentElement.querySelectorAll('.cs-q-item').forEach(x=>x.classList.remove('open'));if(!wasOpen)item.classList.add('open')}
+function csMarkHelpful(btn){btn.innerText='✅ Thanks!';btn.style.background='#2ed573';btn.style.color='#fff';btn.disabled=true}
+function csSearch(query){const q=(query||'').trim().toLowerCase();const topicsGrid=document.getElementById('csTopicsGrid');const questionsSection=document.getElementById('csQuestionsSection');const noResult=document.getElementById('csNoResult');if(!q){topicsGrid.style.display='grid';questionsSection.classList.remove('active');noResult.style.display='none';return}topicsGrid.style.display='none';const results=[];Object.keys(CS_DATA).forEach(key=>CS_DATA[key].questions.forEach(item=>{if(item.q.toLowerCase().includes(q)||item.a.toLowerCase().includes(q))results.push(item)}));if(results.length===0){questionsSection.classList.remove('active');noResult.style.display='block';return}noResult.style.display='none';document.getElementById('csSectionTitle').innerText='🔍 '+results.length+' results';renderCsQuestions(results);questionsSection.classList.add('active')}
+function openTgPopup(){if(!isOnline()){lockEverything();return}document.getElementById('waPopupOverlay').style.display='flex'}
+function closeTgPopup(){document.getElementById('waPopupOverlay').style.display='none'}
+function openTelegram(){if(!isOnline()){lockEverything();return}window.open(ADMIN_TELEGRAM_URL,'_blank');closeTgPopup()}
+function initDraggableIcon(){const icon=document.getElementById('csIcon');if(!icon)return;const savedX=localStorage.getItem('dkwin_cs_icon_x');const savedY=localStorage.getItem('dkwin_cs_icon_y');if(savedX!==null&&savedY!==null){const x=parseFloat(savedX),y=parseFloat(savedY);if(!isNaN(x)&&!isNaN(y)&&x>=0&&y>=0&&x<window.innerWidth-30&&y<window.innerHeight-30){icon.style.left=x+'px';icon.style.top=y+'px';icon.style.right='auto';icon.style.bottom='auto'}}const startDrag=(e)=>{const cx=e.touches?e.touches[0].clientX:e.clientX;const cy=e.touches?e.touches[0].clientY:e.clientY;csDragState.isDragging=true;csDragState.moved=false;csDragState.startX=cx;csDragState.startY=cy;const rect=icon.getBoundingClientRect();csDragState.offsetX=cx-rect.left;csDragState.offsetY=cy-rect.top};const moveDrag=(e)=>{if(!csDragState.isDragging)return;const cx=e.touches?e.touches[0].clientX:e.clientX;const cy=e.touches?e.touches[0].clientY:e.clientY;if(Math.abs(cx-csDragState.startX)>5||Math.abs(cy-csDragState.startY)>5)csDragState.moved=true;if(csDragState.moved){e.preventDefault();let nx=Math.max(5,Math.min(window.innerWidth-40,cx-csDragState.offsetX));let ny=Math.max(5,Math.min(window.innerHeight-40,cy-csDragState.offsetY));icon.style.left=nx+'px';icon.style.top=ny+'px';icon.style.right='auto';icon.style.bottom='auto'}};const endDrag=()=>{if(!csDragState.isDragging)return;csDragState.isDragging=false;if(csDragState.moved){const rect=icon.getBoundingClientRect();localStorage.setItem('dkwin_cs_icon_x',rect.left.toFixed(0));localStorage.setItem('dkwin_cs_icon_y',rect.top.toFixed(0))}};icon.addEventListener('mousedown',startDrag);document.addEventListener('mousemove',moveDrag);document.addEventListener('mouseup',endDrag);icon.addEventListener('touchstart',startDrag,{passive:true});document.addEventListener('touchmove',moveDrag,{passive:false});document.addEventListener('touchend',endDrag)}
+function handleCsIconClick(e){if(csDragState.moved){csDragState.moved=false;return}if(!isOnline()){lockEverything();return}openPage('page-cs-board')}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;const dlBtn=document.getElementById('downloadAppBtn');if(dlBtn)dlBtn.style.display='flex'});
+function openDlPopup(){if(!isOnline()){lockEverything();return}document.getElementById('dlPopupOverlay').style.display='flex'}
+function closeDlPopup(){document.getElementById('dlPopupOverlay').style.display='none'}
+function uninstallApp(){closeDlPopup();showToast('🗑️ Uninstall app');setTimeout(()=>{alert('📱 Uninstall:\n\n1) Long press Khelo Bangladesh icon on home screen\n2) Select Remove/Uninstall\n3) Confirm')},400)}
+function installApp(){closeDlPopup();if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then((choiceResult)=>{if(choiceResult.outcome==='accepted'){showToast('✅ Installing...');const dlBtn=document.getElementById('downloadAppBtn');if(dlBtn)dlBtn.style.display='none'}else{showToast('❌ Install cancelled')}deferredPrompt=null})}else{showToast('📱 Browser menu → "Add to Home Screen"')}}
+window.addEventListener('appinstalled',()=>{closeDlPopup();const dlBtn=document.getElementById('downloadAppBtn');if(dlBtn)dlBtn.style.display='none';showToast('🎉 App installed!')});
+function copyToClipboard(text,msg){if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>showToast(msg)).catch(()=>fallbackCopy(text,msg))}else fallbackCopy(text,msg)}
+function fallbackCopy(text,msg){const t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.left="-999999px";document.body.appendChild(t);t.focus();t.select();try{document.execCommand('copy')?showToast(msg):showToast('❌ Copy failed')}catch(e){showToast('❌ Copy failed')}document.body.removeChild(t)}
+function copyReferLink(){copyToClipboard(INVITATION_LINK,'📋 Refer link copied!')}
+function shareReferLink(){const text='🎁 Join Khelo Bangladesh and get ৳105 bonus!\n\nCode: '+INVITATION_CODE+'\n'+INVITATION_LINK;if(navigator.share)navigator.share({title:'Khelo Bangladesh',text}).catch(()=>{});else copyToClipboard(text,'📋 Copied!')}
+function openReferPopup(){if(!isOnline()){lockEverything();return}document.getElementById('referCodeDisplay').innerText=INVITATION_CODE;document.getElementById('referLinkDisplay').innerText=INVITATION_LINK;document.getElementById('referPopupOverlay').style.display='flex'}
+function closeReferPopup(){document.getElementById('referPopupOverlay').style.display='none'}
+function openLogoutPopup(){document.getElementById('logoutPopupOverlay').style.display='flex'}
+function closeLogoutPopup(){document.getElementById('logoutPopupOverlay').style.display='none'}
+function confirmLogout(){closeLogoutPopup();if(gameInterval){clearInterval(gameInterval);gameInterval=null}if(popupTimer)clearTimeout(popupTimer);if(losePopupTimer)clearTimeout(losePopupTimer);gameLoopStarted=false;if(adminControlListener){adminControlListener.off();adminControlListener=null}clearSession();balance=0;currentUID="";hasReceivedBonus=false;pendingBonus=0;totalBonusClaimed=0;bonusTurnoverBase=0;totalDepositAmount=0;totalBettedAmount=0;userBet=null;lastBetAmount=0;lastBetType='';myHistoryData=[];myTotalBets=0;myTotalWins=0;myTotalLoss=0;vipClaimedLevels=[];localStorage.removeItem('dkwin_vip_claimed');myAdminControl=null;document.getElementById('main-app-content').style.display='none';document.getElementById('auth-screen').style.display='flex';document.getElementById('loginForm').classList.remove('hidden');document.getElementById('registerForm').classList.add('hidden');showToast("✅ Logged out")}
+function openPage(pageId,navElement){if(!isOnline()){lockEverything();return}document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const target=document.getElementById(pageId);if(target)target.classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(navElement&&navElement.classList&&navElement.classList.contains('nav-item'))navElement.classList.add('active');if(pageId==='page-account'){updateBalanceDisplay();updateUIDDisplay();updateNotifBadge();updateVipBadge()}if(pageId==='page-game-history')renderGameHistory();if(pageId==='page-transaction')renderTransactionHistory();if(pageId==='page-deposit-history')renderDepositHistory();if(pageId==='page-withdraw-history')renderWithdrawHistory();if(pageId==='page-notification')renderNotifications();if(pageId==='page-withdraw')updateWithdrawPageBalance();if(pageId==='page-vip')updateVipPage();if(pageId==='page-deposit'){document.getElementById('depositMainScreen').style.display='block';document.getElementById('depositConfirmScreen').style.display='none';updateDepositBalance();updateDepositSubmitBtn()}if(pageId==='page-cs-board'){renderCsTopics();const s=document.getElementById('csSearchInput');if(s)s.value='';document.getElementById('csQuestionsSection').classList.remove('active');document.getElementById('csNoResult').style.display='none';document.getElementById('csTopicsGrid').style.display='grid'}}
+function renderGameHistory(){const c=document.getElementById('game-history-list');if(!c)return;c.innerHTML='';historyData.slice(0,8).forEach(row=>{const d=document.createElement('div');d.className='history-list-item';d.innerHTML='<div class="left"><h4>WinGo</h4><p>Period: '+row.period+'</p></div><div class="right"><div class="amount" style="color:'+(row.bigSmall==='Big'?'#ffa502':'#70a1ff')+'">'+row.bigSmall+' '+row.number+'</div><div class="status status-success">Win</div></div>';c.appendChild(d)})}
+function renderTransactionHistory(){const c=document.getElementById('transaction-list');if(!c)return;const list=[];depositHistory.forEach(d=>list.push({type:'Deposit via '+d.method,amount:d.amount,time:d.time}));withdrawHistory.forEach(w=>list.push({type:'Withdraw via '+w.method,amount:-w.amount,time:w.time}));if(list.length===0){c.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No transactions</div></div>';return}c.innerHTML='';list.forEach(t=>{const d=document.createElement('div');d.className='history-list-item';d.innerHTML='<div class="left"><h4>'+t.type+'</h4><p>'+t.time+'</p></div><div class="right"><div class="amount" style="color:'+(t.amount>0?'#28a745':'#D9A800')+'">'+(t.amount>0?'+':'')+'৳'+Math.abs(t.amount).toFixed(2)+'</div><div class="status status-success">Success</div></div>';c.appendChild(d)})}
+
+// 👇👇👇 এই ফাংশনটি আপডেট করা হয়েছে 👇👇👇
+function renderDepositHistory(){
+    const c=document.getElementById('deposit-history-list');
+    if(!c)return;
+    if(depositHistory.length===0){
+        c.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No deposits</div></div>';
+        return;
+    }
+    c.innerHTML='';
+    depositHistory.forEach(d=>{
+        const el=document.createElement('div');
+        el.className='history-list-item';
+        el.innerHTML='<div class="left"><h4>Deposit via '+d.method+'</h4><p>🔖 TrxID: <b style="color:#D9A800">'+d.trxId+'</b></p><p>🕐 '+d.time+'</p></div><div class="right"><div class="amount" style="color:#28a745">+৳'+d.amount.toFixed(2)+'</div><div class="status status-pending">⏳ Pending</div></div>';
+        c.appendChild(el);
+    });
+}
+// 👆👆👆 আপডেট শেষ 👆👆👆
+
+function renderWithdrawHistory(){const c=document.getElementById('withdraw-history-list');if(!c)return;if(db&&currentUID){db.ref('withdraws/'+currentUID).on('value',snap=>{const data=snap.val()||{};const list=[];Object.keys(data).forEach(k=>{list.push(data[k])});list.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));if(list.length===0){c.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No withdrawals</div></div>';return}c.innerHTML='';list.forEach(w=>{const el=document.createElement('div');el.className='history-list-item';const status=w.status||'Pending';let sc='status-pending',st='⏳ Pending';if(status==='Success'){sc='status-success';st='✅ Success'}else if(status==='Rejected'){sc='status-rejected';st='❌ Rejected'}let reasonHTML='';if(status==='Rejected'&&w.rejectReason){reasonHTML='<div style="margin-top:6px;padding:6px 10px;background:rgba(255,71,87,.12);border-left:3px solid #ff4757;border-radius:8px;font-size:11px;color:#ff4757;"><b>📝 কারণ:</b> '+w.rejectReason+'</div>'}el.innerHTML='<div class="left"><h4>Withdraw via '+w.method+'</h4><p>📞 '+w.number+'</p><p>🕐 '+w.time+'</p>'+reasonHTML+'</div><div class="right"><div class="amount" style="color:#D9A800">-৳'+parseFloat(w.amount||0).toFixed(2)+'</div><div class="status '+sc+'">'+st+'</div></div>';c.appendChild(el)})})}}
+function renderNotifications(){const c=document.getElementById('notification-list');if(!c)return;if(db&&currentUID){db.ref('notifications/'+currentUID).limitToLast(30).on('value',snap=>{const data=snap.val()||{};const list=[];Object.keys(data).forEach(k=>{list.push(Object.assign({id:k},data[k]))});list.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));if(list.length===0){c.innerHTML='<div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-title">No notifications</div></div>';return}c.innerHTML='';list.forEach(n=>{const d=document.createElement('div');d.className='notif-item';d.innerHTML='<h4>'+n.title+'</h4><p>'+n.message+'</p><div class="time">'+(n.time||'')+'</div>';c.appendChild(d)})})}}
+function updateNotifBadge(){if(!db||!currentUID)return;db.ref('notifications/'+currentUID).once('value',(snap)=>{const data=snap.val()||{};const count=Object.keys(data).length;const badge=document.getElementById('notifBadge');if(badge)badge.innerText=count>99?'99+':count})}
+window.addEventListener('DOMContentLoaded',async()=>{document.querySelectorAll('.eye-icon').forEach(el=>{el.innerHTML=EYE_OPEN});const multiBtns=document.querySelectorAll('.multi-btn');multiBtns.forEach(btn=>{btn.addEventListener('click',()=>{multiBtns.forEach(b=>b.classList.remove('active'));btn.classList.add('active')})});const betAgreeCb=document.getElementById('betAgreeCheckbox');if(betAgreeCb)betAgreeCb.addEventListener('change',function(){document.getElementById('confirmBetBtn').disabled=!this.checked;document.getElementById('confirmBetBtn').style.opacity=this.checked?'1':'0.5'});const newNumInput=document.getElementById('newNumberInput');if(newNumInput){newNumInput.addEventListener('input',handleNumberInput);newNumInput.addEventListener('keypress',function(e){if(!/[0-9]/.test(e.key))e.preventDefault()})}document.getElementById('numberPickOverlay').addEventListener('click',function(e){if(e.target===this)closeNumberPickPopup()});document.getElementById('referPopupOverlay').addEventListener('click',function(e){if(e.target===this)closeReferPopup()});document.getElementById('avatarPickOverlay').addEventListener('click',function(e){if(e.target===this)closeAvatarPicker()});document.getElementById('dlPopupOverlay').addEventListener('click',function(e){if(e.target===this)closeDlPopup()});initDraggableIcon();buildDepositAmountGrid();applySavedAvatar();if(periodElement)periodElement.innerText=getBangladeshPeriodNumber(activeGameTime);bootInProgress=true;lockEverything();if(navigator.onLine===false){bootInProgress=false;return}const online=await verifyRealInternet();if(!online){bootInProgress=false;return}unlockEverything();const splash=document.getElementById('splashScreen');if(splash){splash.style.display='flex';splash.classList.remove('hide')}setTimeout(()=>{bootInProgress=false;bootApp()},3e3)});
+window.addEventListener('online',()=>{updateInternetLock()});
+window.addEventListener('offline',()=>{lockEverything()});
+setInterval(()=>{if(bootInProgress)return;if(navigator.onLine===false){if(!document.body.classList.contains('offline-locked'))lockEverything()}else{if(document.body.classList.contains('offline-locked'))updateInternetLock()}},8e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(navigator.onLine===false)lockEverything();else updateInternetLock()}});
+window.addEventListener('focus',()=>{if(navigator.onLine===false)lockEverything();else updateInternetLock()});
+</script>
+</body>
+</html>
